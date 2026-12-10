@@ -1,0 +1,38 @@
+name: Docs CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate documentation metadata and links
+        run: npm run check
+
+      - name: Build full documentation site
+        run: npm run build
+
+      - name: Build public delivery site
+        run: npm run build:public
+
+      - name: Verify audience isolation in built outputs
+        run: |
+          test -f docs/.vitepress/dist/internal/index.html
+          test ! -e docs/.vitepress/dist-public/internal
+          test -f docs/.vitepress/dist-public/openapi.yaml
