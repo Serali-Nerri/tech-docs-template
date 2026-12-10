@@ -27,13 +27,28 @@ function loadProjectMeta(): RawProjectMeta {
   const metaPath = new URL('./project.meta.json', import.meta.url);
   const raw = JSON.parse(readFileSync(metaPath, 'utf8')) as RawProjectMeta;
   return {
-    name: resolveField(raw.name, 'Technical Documentation Template'),
+    name: resolveField(raw.name, 'Project Docs'),
     tagline: resolveField(raw.tagline, 'Engineering and delivery documentation for software systems.'),
     description: resolveField(raw.description, 'Engineering and delivery documentation for software systems.'),
     repoUrl: resolveField(raw.repoUrl, ''),
     owner: resolveField(raw.owner, 'Engineering Team'),
     orgName: resolveField(raw.orgName, 'Engineering'),
   };
+}
+
+function interpolatePlaceholders(source: string, projectMeta: RawProjectMeta): string {
+  const tokens: Record<string, string> = {
+    '{{PROJECT_NAME}}': projectMeta.name,
+    '{{PROJECT_SUMMARY}}': projectMeta.tagline,
+    '{{ORG_NAME}}': projectMeta.orgName,
+    '{{OWNER}}': projectMeta.owner,
+    '{{REPO_URL}}': projectMeta.repoUrl || 'https://github.com/org/project',
+  };
+  let out = source;
+  for (const [token, value] of Object.entries(tokens)) {
+    out = out.replaceAll(token, value);
+  }
+  return out;
 }
 
 const audience = resolveBuildAudience(process.env.DOCS_AUDIENCE);
@@ -51,6 +66,13 @@ export default withMermaid({
   lastUpdated: false,
   srcExclude: getSrcExclude(audience),
   outDir: getOutDir(audience),
+
+  markdown: {
+    config(md) {
+      const baseRender = md.render.bind(md);
+      md.render = (src, env) => baseRender(interpolatePlaceholders(src, meta), env);
+    },
+  },
 
   transformPageData(pageData) {
     if (PLACEHOLDER_RE.test(pageData.title)) {
