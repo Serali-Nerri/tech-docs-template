@@ -1,0 +1,8 @@
+{
+  "name": "{{PROJECT_NAME}}",
+  "tagline": "{{PROJECT_SUMMARY}}",
+  "description": "{{PROJECT_SUMMARY}}",
+  "repoUrl": "{{REPO_URL}}",
+  "owner": "{{OWNER}}",
+  "orgName": "{{ORG_NAME}}"
+}
