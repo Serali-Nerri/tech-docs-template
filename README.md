@@ -7,13 +7,15 @@ This repository is a reusable English technical documentation template built wit
 ## Features
 
 - Single-source site metadata in `docs/.vitepress/project.meta.json`.
-- Single-source navigation, sidebar, and audience rules in `docs/.vitepress/manifest.ts`.
+- Single-source navigation, sidebar, reading order, and audience rules in `docs/.vitepress/docs.manifest.json`.
+- Authoring contract and canonical ownership map in `AGENTS.md`.
 - Dual-audience builds controlled by `DOCS_AUDIENCE`:
   - `npm run build` outputs the full engineering and delivery site to `docs/.vitepress/dist`.
   - `npm run build:public` excludes `docs/internal/**` and outputs the external delivery site to `docs/.vitepress/dist-public`.
+- Compiled single-file Markdown review bundles (`dist-review/spec-all.md`, `dist-review/spec-public.md`) and a built-in `/review` route with one-click browser PDF export.
 - Embedded OpenAPI 3.1 contract (`docs/public/openapi.yaml`) rendered inside `docs/04-reference/api-contract.md` and served at `/openapi.yaml`.
 - Built-in local search, dark mode, Mermaid diagrams, and print-to-PDF CSS rules.
-- Zero-dependency Node ESM scripts for project initialization and automated documentation checks.
+- Zero-dependency Node ESM scripts for project initialization, full-document compilation, and automated validation.
 
 ## Prerequisites
 
@@ -42,7 +44,7 @@ This repository is a reusable English technical documentation template built wit
 
    Running the command multiple times with the same arguments is idempotent and leaves already-updated files untouched.
 
-4. Verify zero leftover template placeholders remain:
+4. Verify zero leftover template tokens or bracket placeholders remain:
 
    ```bash
    npm run check:strict
@@ -58,41 +60,62 @@ This repository is a reusable English technical documentation template built wit
 | `npm run build:public` | Build external site to `docs/.vitepress/dist-public` (excludes `internal/**`) |
 | `npm run preview` | Preview built full site locally |
 | `npm run preview:public` | Preview built external site locally |
-| `npm run check` | Validate frontmatter, directory boundaries, manifest links, links, and OpenAPI 3.1 |
-| `npm run check:strict` | Run all checks and fail if any template placeholder token remains |
+| `npm run compile` | Compile full review Markdown bundle to `dist-review/spec-all.md` |
+| `npm run compile:public` | Compile external delivery Markdown bundle to `dist-review/spec-public.md` |
+| `npm run check` | Validate frontmatter, audience boundaries, manifest registration, links, and OpenAPI 3.1, then print a review summary |
+| `npm run check:strict` | Run all checks and fail if any `{{TOKEN}}` or bracket placeholder remains |
 
 ## Directory layout
 
 ```text
 .
+├── AGENTS.md                          # Authoring contract, canonical ownership, and review workflow
 ├── .github/
-│   ├── workflows/docs-ci.yml      # CI checks and dual-audience builds
-│   └── pull_request_template.md   # PR documentation checklist
+│   ├── workflows/docs-ci.yml          # CI checks and dual-audience builds
+│   └── pull_request_template.md       # PR documentation and reviewer checklist
 ├── scripts/
-│   ├── check-docs.mjs             # Frontmatter, audience-boundary, and link validator
-│   └── init-project.mjs           # Idempotent template initializer CLI
+│   ├── lib/docs-core.mjs              # Shared manifest, frontmatter, link, and compiler helpers
+│   ├── check-docs.mjs                 # Frontmatter, audience, orphan, link, and placeholder validator
+│   ├── compile-docs.mjs               # Single-file Markdown review bundle generator
+│   └── init-project.mjs               # Idempotent template initializer CLI
 └── docs/
     ├── .vitepress/
-    │   ├── project.meta.json      # Project name, summary, repo URL, owner, org
-    │   ├── manifest.ts            # Single source of truth for nav, sidebar, audience rules
-    │   ├── config.mts             # VitePress + Mermaid configuration
-    │   └── theme/                 # DefaultTheme extension and print-to-PDF CSS
-    ├── index.md                   # External landing page
-    ├── 00-overview/               # [public] Overview, glossary, roadmap
-    ├── 01-getting-started/        # [public] Quickstart tutorial
-    ├── 02-requirements/           # [public] Product scope and non-functional targets
-    ├── 03-architecture/           # [public] System overview, security, UI design
-    ├── 04-reference/              # [public] Data model, API contract, configuration
-    ├── 05-delivery/               # [public] Deployment, acceptance/QA, changelog
-    ├── public/openapi.yaml        # Single-source OpenAPI 3.1 specification
-    └── internal/                  # [internal] Excluded automatically in build:public
-        ├── index.md               # Engineering workspace conventions
-        ├── engineering/           # Coding standards and testing strategy
-        ├── adr/                   # Architecture Decision Records
-        ├── rfc/                   # Technical design proposals
-        └── runbooks/              # Release, triage, and rollback procedures
+    │   ├── project.meta.json          # Project name, summary, repo URL, owner, org
+    │   ├── docs.manifest.json         # Single source of truth for nav, sidebar, profiles, and audience rules
+    │   ├── manifest.ts                # Typed VitePress adapter over docs.manifest.json
+    │   ├── config.mts                 # VitePress + Mermaid configuration
+    │   └── theme/                     # DefaultTheme extension and print-to-PDF CSS
+    ├── [view].md                      # Dynamic /review route template with Print / Export PDF button
+    ├── [view].paths.ts                # Dynamic route data loader for /review
+    ├── index.md                       # External landing page
+    ├── 00-overview/                   # [public] Overview, glossary, roadmap
+    ├── 01-getting-started/            # [public] Quickstart tutorial
+    ├── 02-requirements/               # [public] Product scope and non-functional targets
+    ├── 03-architecture/               # [public] System overview, security, UI design
+    ├── 04-reference/                  # [public] Data model, API contract, configuration
+    ├── 05-delivery/                   # [public] Deployment, acceptance/QA, changelog
+    ├── public/openapi.yaml            # Single-source OpenAPI 3.1 specification
+    └── internal/                      # [internal] Excluded automatically in build:public
+        ├── index.md                   # Engineering workspace conventions
+        ├── engineering/               # Coding standards and testing strategy
+        ├── adr/                       # Architecture Decision Records
+        ├── rfc/                       # Technical design proposals
+        └── runbooks/                  # Release, triage, and rollback procedures
 ```
 
-## Exporting clean PDFs
+## Full-document review and exporting PDFs
 
-Build and preview either site (`npm run preview:public` for external delivery), open any page in Chrome or Edge, and print to PDF. `docs/.vitepress/theme/custom.css` hides navigation bars, sidebars, outlines, and footers under `@media print`.
+Generate single-file Markdown bundles for offline review, diffing, or AI review:
+
+```bash
+npm run compile         # writes dist-review/spec-all.md
+npm run compile:public  # writes dist-review/spec-public.md
+```
+
+Each bundle includes a cover metadata table, status breakdown, table of contents, expanded code snippets, and rewritten cross-chapter links.
+
+Export a complete PDF directly from the browser using the built-in `/review` route:
+
+1. Build and preview the target audience (`npm run build && npm run preview` for the full set, or `npm run build:public && npm run preview:public` for external delivery).
+2. Open `/review` in Chrome or Edge.
+3. Click **Print / Export PDF** in the review toolbar and save as PDF. `docs/.vitepress/theme/custom.css` hides navigation bars, sidebars, outlines, toolbars, and footers under `@media print`.
