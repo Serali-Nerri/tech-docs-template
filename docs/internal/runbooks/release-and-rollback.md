@@ -15,11 +15,11 @@ Use this runbook to cut a production release of {{PROJECT_NAME}}, triage post-re
 
 Complete every item before tagging a release:
 
-- [ ] All CI gates pass on `main` (unit, integration, contract, and `npm run check:strict`).
-- [ ] Database migrations are verified backward compatible with the currently running release.
+- [ ] All CI gates in [Testing strategy](/internal/engineering/testing-strategy) pass on the release commit, including `npm run check:strict`.
+- [ ] Storage or interface migrations are verified backward compatible with the currently running release.
 - [ ] [Changelog](/05-delivery/changelog) lists every breaking change, configuration addition, and bug fix.
-- [ ] Staging deployment passed smoke tests in [Deployment guide](/05-delivery/deployment-guide).
-- [ ] On-call owner confirmed active monitoring access to logs, metrics, and alert channels.
+- [ ] Staging verification passed smoke checks in [Deployment guide](/05-delivery/deployment-guide).
+- [ ] On-call owner confirmed access to logs, metrics, and alert channels.
 
 ## Release procedure
 
@@ -30,35 +30,32 @@ Complete every item before tagging a release:
    git push origin vX.Y.Z
    ```
 
-2. Wait for the release pipeline to build, sign, and publish the container image digest.
-3. Capture a manual PostgreSQL snapshot labeled `pre-vX.Y.Z`.
-4. Run the forward database migration job and confirm exit code `0`.
-5. Trigger the rolling deployment using the immutable image digest.
-6. Verify `/health` returns HTTP `200` with the expected version string on all replicas.
-7. Watch dashboards for 15 minutes:
-   - HTTP `5xx` error rate stays below `0.5%`
-   - `p95` API latency stays within [Non-functional targets](/02-requirements/non-functional)
-   - Database connection pool saturation stays below `80%`
+2. Wait for the release pipeline to build, sign, and publish the release artifact.
+3. Capture a pre-release backup or snapshot labeled `pre-vX.Y.Z` if persistent state exists.
+4. Run forward migrations or pre-deploy steps and confirm exit code `0`.
+   - Pre-deploy command: `[Replace with pre-deploy command or state "Not applicable"]`
+5. Trigger the staged or rolling rollout using the immutable release artifact.
+6. Confirm health checks pass and report the expected release version on all instances.
+7. Monitor dashboards during the observation window (`[Replace with observation duration, such as 15 minutes]`):
+   - Error rate stays within `[Replace with error rate threshold]`
+   - Latency stays within [Non-functional targets](/02-requirements/non-functional)
+   - Saturation metrics stay below `[Replace with capacity threshold]`
 
 ## Incident triage flow
 
 When post-release metrics breach thresholds, decide within 5 minutes whether to roll back immediately:
 
-1. Check recent structured error logs filtered by `level=error` and new release version.
-2. Verify whether the failure is isolated to a misconfigured environment variable, a failing downstream dependency, or an application regression.
-3. If HTTP `5xx` rate exceeds `1%` for 3 consecutive minutes or data integrity is at risk, roll back first and debug afterward.
+1. Inspect structured error logs filtered by `level=error` and the new release version.
+2. Determine whether the failure comes from a misconfigured variable in [Configuration](/04-reference/configuration), a failing downstream dependency, or an application regression.
+3. If error thresholds are breached continuously or data integrity is at risk, roll back first and debug afterward.
 
 ## Rollback procedure
 
-Because schema migrations follow expand-and-contract rules, rolling back the application image is safe without running destructive down-migrations.
+Because migrations follow backward-compatible rules, rolling back the runtime artifact is safe without destructive down-migrations.
 
-1. Redeploy the previous known-good container image digest:
-
-   ```bash
-   [Replace with orchestrator rollback command, e.g. kubectl rollout undo deployment/app]
-   ```
-
-2. Confirm all replicas pass `/health` and serve the previous version string.
-3. Verify error rate and `p95` latency return to baseline over 10 minutes.
-4. Only restore from the `pre-vX.Y.Z` database snapshot if a write bug corrupted persisted data; restoring a snapshot drops writes committed after the snapshot timestamp and requires incident commander approval.
+1. Redeploy the previous known-good release artifact:
+   - Rollback command: `[Replace with platform rollback command]`
+2. Confirm all instances pass health checks and serve the previous version string.
+3. Verify error rate and latency return to baseline over `[Replace with verification window]`.
+4. Restore from the `pre-vX.Y.Z` snapshot only if a defect corrupted persisted data; restoring drops writes after the snapshot timestamp and requires incident commander approval.
 5. Open a follow-up incident review within 24 hours documenting root cause, detection gap, and preventive test coverage.

@@ -9,57 +9,58 @@ updated: "2026-12-10"
 
 # Security and compliance
 
-This document explains the trust boundaries, authentication model, data protection controls, and compliance posture for {{PROJECT_NAME}}.
+This document owns the trust boundaries, authentication model, authorization rules, data protection controls, and compliance posture for {{PROJECT_NAME}}.
 
 ## Trust boundaries
 
-Every request crosses an explicit trust boundary before touching persistent data. Never trust headers injected outside the edge proxy or workspace identifiers supplied solely in a request body.
+Every external input crosses an explicit trust boundary before reaching core logic or persistent storage. Validate caller identity and input payloads at the boundary.
 
 ```mermaid
 flowchart LR
-    subgraph Untrusted["Public Network"]
-        Client["External Client"]
+    subgraph Untrusted["Untrusted Caller"]
+        Client["Client"]
     end
-    subgraph Edge["DMZ / Edge Boundary"]
-        Proxy["TLS + Rate Limiter"]
+    subgraph Edge["Boundary Layer"]
+        Entry["Entry Point (Auth + Validation)"]
     end
-    subgraph Internal["Private Service Network"]
-        Api["API Service (JWT + RBAC)"]
-        Db[("Encrypted PostgreSQL")]
+    subgraph Internal["Trusted Runtime"]
+        Core["Core Service"]
+        Store[("Primary Store")]
     end
 
-    Client -->|HTTPS TLS 1.3| Proxy
-    Proxy -->|Validated Forwarded Headers| Api
-    Api -->|Parameterized Queries| Db
+    Client --> Entry
+    Entry --> Core
+    Core --> Store
 ```
 
 ## Authentication and authorization
 
-- **Authentication.** Every `/v1/*` endpoint requires an `Authorization: Bearer <token>` header carrying a signed JWT issued by the configured OIDC provider. The `/health` endpoint is unauthenticated and returns no tenant data.
-- **Token validation.** The API verifies signature (via cached JWKS), `iss`, `aud`, `exp`, and `nbf` claims before executing any route handler.
-- **Workspace isolation.** Every database query scopes records by `workspace_id` derived from verified token claims, never from an unverified query parameter.
-- **Role checks.** Write endpoints (`POST`, `PATCH`, `DELETE`) require the `operator` or `admin` role. Read-only tokens fail with HTTP `403 Forbidden`.
+- **Authentication.** `[Replace with authentication mechanism, credential format, and unauthenticated routes]`
+- **Credential verification.** `[Replace with signature, token, key, or certificate validation rules]`
+- **Resource isolation.** `[Replace with tenant, account, or ownership boundary enforced on reads and writes]`
+- **Authorization policy.** `[Replace with role or permission matrix mapping callers to allowed operations]`
 
 ## Data classification and protection
 
 | Data class | Examples | In transit | At rest | Logging policy |
 | --- | --- | --- | --- | --- |
-| Secret credentials | JWTs, database passwords, webhook signing keys | TLS 1.3 | Secret manager only | Never logged |
-| Personal data | User email addresses, operator names | TLS 1.3 | AES-256 volume encryption | Redacted or hashed in logs |
-| Domain records | Item metadata, status timestamps | TLS 1.3 | AES-256 volume encryption | IDs only in structured logs |
-| Operational telemetry | Latency histograms, HTTP status counts | Internal TLS | Encrypted metric store | Retained per policy |
+| Secrets and credentials | `[Replace with secret types]` | `[Replace with transport encryption]` | `[Replace with secret store]` | Never logged |
+| Personal data | `[Replace with user identifiers or "None"]` | `[Replace with transport encryption]` | `[Replace with encryption control]` | `[Replace with redaction rule]` |
+| Domain records | `[Replace with core data examples]` | `[Replace with transport encryption]` | `[Replace with encryption control]` | `[Replace with logging rule]` |
+| Operational telemetry | `[Replace with log and metric types]` | `[Replace with transport policy]` | `[Replace with storage policy]` | `[Replace with retention rule]` |
 
 ## Threat mitigations
 
 | Threat | Control |
 | --- | --- |
-| Cross-tenant data access | Mandatory `workspace_id` predicate in every storage query and integration tests covering cross-tenant isolation. |
-| Injection attacks | Parameterized SQL queries only and strict JSON schema validation at HTTP boundaries. |
-| Credential leakage in logs | Centralized log serializer strips `Authorization`, `Cookie`, and `Set-Cookie` headers before output. |
-| Dependency vulnerabilities | Automated dependency scanning in CI and pinned lockfiles (`package-lock.json`). |
-| Brute-force or abusive traffic | Edge rate limiting per IP and per token subject with HTTP `429 Too Many Requests` responses. |
+| Unauthorized access | `[Replace with access-control enforcement and automated test gate]` |
+| Injection and malformed input | `[Replace with schema validation and parameterized query controls]` |
+| Credential leakage in logs | `[Replace with centralized redaction and header-stripping rules]` |
+| Dependency vulnerabilities | `[Replace with dependency scanning, lockfile pinning, and patch SLA]` |
+| Abuse and resource exhaustion | `[Replace with rate limits, payload bounds, and timeouts]` |
 
 ## Vulnerability disclosure and audit
 
-- Report suspected security issues to `[Replace with security contact email or private advisory URL]`.
-- Retain security-relevant audit events (credential creation, role changes, item deletion) for `[Replace with retention window, e.g. 365 days]`.
+- Report security issues to `[Replace with security contact email or advisory URL]`.
+- Retain security-relevant audit records for `[Replace with retention window]`.
+- See [Configuration](/04-reference/configuration) for runtime security variables and secret handling rules.

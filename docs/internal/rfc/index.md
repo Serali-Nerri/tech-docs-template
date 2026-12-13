@@ -29,16 +29,16 @@ stateDiagram-v2
 | `Review` | Open for formal critique. Reviewers focus on risks, edge cases, and simpler options. |
 | `Accepted` | Approved for implementation. Distill permanent architectural choices into an ADR if needed. |
 | `Rejected` | Explicitly closed with recorded rationale so future authors avoid repeating dead ends. |
-| `Implemented` | Shipped to production and linked to the landing PRs. |
+| `Implemented` | Shipped to production and linked to the landing pull requests. |
 
 ## Authoring workflow
 
 1. Copy `RFC-0001-template.md` to `RFC-XXXX-short-slug.md` with the next sequential number.
-2. Register the new file in `docs/.vitepress/manifest.ts` and the table below.
+2. Register the new file in `docs/.vitepress/docs.manifest.json` and the table below.
 3. Open a pull request for review and resolve open questions before writing implementation code.
 
 ## RFC registry
 
 | ID | Title | State | Date | Author |
 | --- | --- | --- | --- | --- |
-| [RFC-0001](/internal/rfc/RFC-0001-template) | Example design proposal template | Draft | 2026-12-10 | {{OWNER}} |
+| [RFC-0001](/internal/rfc/RFC-0001-template) | Technical design proposal template | Draft | 2026-12-10 | {{OWNER}} |

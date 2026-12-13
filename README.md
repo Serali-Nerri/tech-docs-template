@@ -7,7 +7,7 @@ This repository is a reusable English technical documentation template built wit
 ## Features
 
 - Single-source site metadata in `docs/.vitepress/project.meta.json`.
-- Single-source navigation, sidebar, reading order, and audience rules in `docs/.vitepress/docs.manifest.json`.
+- Single-source navigation, sidebar, reading order, project profiles, and audience rules in `docs/.vitepress/docs.manifest.json`.
 - Authoring contract and canonical ownership map in `AGENTS.md`.
 - Dual-audience builds controlled by `DOCS_AUDIENCE`:
   - `npm run build` outputs the full engineering and delivery site to `docs/.vitepress/dist`.
@@ -15,7 +15,7 @@ This repository is a reusable English technical documentation template built wit
 - Compiled single-file Markdown review bundles (`dist-review/spec-all.md`, `dist-review/spec-public.md`) and a built-in `/review` route with one-click browser PDF export.
 - Embedded OpenAPI 3.1 contract (`docs/public/openapi.yaml`) rendered inside `docs/04-reference/api-contract.md` and served at `/openapi.yaml`.
 - Built-in local search, dark mode, Mermaid diagrams, and print-to-PDF CSS rules.
-- Zero-dependency Node ESM scripts for project initialization, full-document compilation, and automated validation.
+- Zero-dependency Node ESM scripts for project initialization, profile pruning, full-document compilation, and automated validation.
 
 ## Prerequisites
 
@@ -31,20 +31,33 @@ This repository is a reusable English technical documentation template built wit
    npm install
    ```
 
-3. Run the initialization script to replace template metadata and placeholders across `docs/`, `docs/.vitepress/project.meta.json`, `docs/public/openapi.yaml`, and `README.md`:
+3. Run the initialization script to replace template metadata (`{{PROJECT_NAME}}`, `{{VERSION}}`, `{{ORG_NAME}}`, `{{REPO_URL}}`, `{{PROJECT_SUMMARY}}`, `{{OWNER}}`) across `docs/`, `docs/.vitepress/project.meta.json`, `docs/public/openapi.yaml`, and `README.md`, and optionally prune chapters for your project type with `--profile`:
 
    ```bash
    npm run init:project -- \
      --name "Nova Engine" \
+     --version "0.1.0" \
      --org "Nova Labs" \
      --repo "https://github.com/nova-labs/nova-engine" \
      --summary "Distributed task execution service." \
-     --owner "Platform Team"
+     --owner "Platform Team" \
+     --profile service
    ```
 
-   Running the command multiple times with the same arguments is idempotent and leaves already-updated files untouched.
+   Running the command multiple times with the same arguments is idempotent and leaves already-updated files untouched (`0 file(s) updated`).
 
-4. Verify zero leftover template tokens or bracket placeholders remain:
+   Available `--profile` values:
+
+   | Profile | Keeps | Prunes |
+   | --- | --- | --- |
+   | `full` (default) | All 22 chapters and `docs/public/openapi.yaml` | None |
+   | `service` | Backend service, API, data model, deployment, and runbook chapters | `03-architecture/ui-design` |
+   | `cli` | Overview, requirements, architecture, configuration, deployment, QA, and internal engineering chapters | `03-architecture/ui-design`, `04-reference/api-contract`, `04-reference/data-model`, `docs/public/openapi.yaml` |
+   | `library` | Overview, requirements, architecture, data model, configuration, QA, changelog, and internal engineering chapters | `03-architecture/ui-design`, `04-reference/api-contract`, `05-delivery/deployment-guide`, `internal/runbooks/release-and-rollback`, `docs/public/openapi.yaml` |
+
+   When pruning is active, `init-project.mjs` updates `docs/.vitepress/docs.manifest.json`, deletes pruned files, updates `docs/index.md` frontmatter links to surviving section entry points, and strips links to pruned pages from remaining Markdown files.
+
+4. Fill in `[Replace with ...]` and `[YYYY-MM-DD]` placeholders across the remaining chapters, then verify zero placeholders remain:
 
    ```bash
    npm run check:strict
@@ -77,10 +90,10 @@ This repository is a reusable English technical documentation template built wit
 │   ├── lib/docs-core.mjs              # Shared manifest, frontmatter, link, and compiler helpers
 │   ├── check-docs.mjs                 # Frontmatter, audience, orphan, link, and placeholder validator
 │   ├── compile-docs.mjs               # Single-file Markdown review bundle generator
-│   └── init-project.mjs               # Idempotent template initializer CLI
+│   └── init-project.mjs               # Idempotent template initializer and profile pruner CLI
 └── docs/
     ├── .vitepress/
-    │   ├── project.meta.json          # Project name, summary, repo URL, owner, org
+    │   ├── project.meta.json          # Project name, version, summary, repo URL, owner, org
     │   ├── docs.manifest.json         # Single source of truth for nav, sidebar, profiles, and audience rules
     │   ├── manifest.ts                # Typed VitePress adapter over docs.manifest.json
     │   ├── config.mts                 # VitePress + Mermaid configuration

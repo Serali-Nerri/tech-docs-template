@@ -9,43 +9,43 @@ updated: "2026-12-10"
 
 # Acceptance and QA
 
-This document records the verification summary, acceptance criteria sign-off, and known limitations for a release of {{PROJECT_NAME}}.
+This document owns the verification summary, acceptance checklist, known release limitations, and sign-off records for {{PROJECT_NAME}}.
 
 ## Verification summary
 
-Replace bracketed entries with measured results from the release candidate build before delivery.
+Replace every placeholder with measured results from the release candidate build before delivery.
 
 | Test layer | Scope | Result | Evidence link |
 | --- | --- | --- | --- |
-| Unit tests | Domain rules, validation, serialization | `[0 failed / N passed]` | `[Link to CI run]` |
-| Integration tests | PostgreSQL queries, migrations, auth middleware | `[0 failed / N passed]` | `[Link to CI run]` |
-| Contract tests | Endpoints validated against `/openapi.yaml` | `[Pass]` | `[Link to contract report]` |
-| Load and soak test | Target RPS and `p95` latency from [Non-functional targets](/02-requirements/non-functional) | `[p95 = XX ms]` | `[Link to load report]` |
-| Security scan | Static analysis, dependency audit, container image scan | `[0 critical / 0 high]` | `[Link to scan report]` |
+| Unit tests | Core domain logic, parsing, and validation | `[Replace with pass/fail count]` | `[Replace with CI run link]` |
+| Integration tests | Component boundaries and external dependencies | `[Replace with pass/fail count]` | `[Replace with CI run link]` |
+| Contract or interface tests | Public interfaces validated against documented contracts | `[Replace with result]` | `[Replace with report link]` |
+| Performance test | Targets in [Non-functional targets](/02-requirements/non-functional) | `[Replace with measured result]` | `[Replace with benchmark link]` |
+| Security scan | Static analysis, dependency audit, and artifact scan | `[Replace with findings summary]` | `[Replace with scan report link]` |
 
 ## Acceptance checklist
 
-Every item below must pass before marking a release accepted.
+Every item below must pass before marking a release accepted:
 
-- [ ] All requirements in [Product scope](/02-requirements/product-scope) verified in staging.
-- [ ] Performance and startup targets in [Non-functional targets](/02-requirements/non-functional) measured and met.
-- [ ] Zero unresolved critical or high security vulnerabilities.
-- [ ] Clean installation and upgrade path verified per [Deployment guide](/05-delivery/deployment-guide).
-- [ ] Public documentation site builds cleanly (`npm run build:public`) with zero broken links.
+- [ ] All capabilities in [Product scope](/02-requirements/product-scope) verified against the release candidate.
+- [ ] Operational targets in [Non-functional targets](/02-requirements/non-functional) measured and met.
+- [ ] Zero unresolved critical or high security findings per [Security and compliance](/03-architecture/security-and-compliance).
+- [ ] Installation and upgrade paths verified per [Deployment guide](/05-delivery/deployment-guide).
+- [ ] Public documentation passes `npm run check:strict` and `npm run build:public`.
 - [ ] Release notes updated in [Changelog](/05-delivery/changelog).
 
 ## Known limitations
 
-Document any accepted defects or operational limits explicitly so recipients are never surprised after handoff.
+Document accepted defects or operational boundaries explicitly so recipients know what to expect.
 
 | ID | Limitation | Workaround | Planned resolution |
 | --- | --- | --- | --- |
-| `LIM-01` | `[Replace with real limitation or state "None for this release"]` | `[Workaround]` | `[Target version]` |
+| `LIM-01` | `[Replace with limitation or state "None for this release"]` | `[Replace with workaround]` | `[Replace with target version]` |
 
 ## Sign-off record
 
 | Role | Name | Date | Decision |
 | --- | --- | --- | --- |
-| Engineering owner | {{OWNER}} | `[YYYY-MM-DD]` | `[Pending / Approved]` |
-| QA lead | `[Name]` | `[YYYY-MM-DD]` | `[Pending / Approved]` |
-| Stakeholder / Client | `[Name]` | `[YYYY-MM-DD]` | `[Pending / Approved]` |
+| Engineering owner | {{OWNER}} | `[YYYY-MM-DD]` | `[Replace with Pending or Approved]` |
+| QA lead | `[Replace with reviewer name]` | `[YYYY-MM-DD]` | `[Replace with Pending or Approved]` |
+| Stakeholder | `[Replace with approver name]` | `[YYYY-MM-DD]` | `[Replace with Pending or Approved]` |

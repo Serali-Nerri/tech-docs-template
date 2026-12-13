@@ -9,94 +9,59 @@ updated: "2026-12-10"
 
 # Quickstart
 
-Follow this guide to run {{PROJECT_NAME}} locally, send your first authenticated API request, and verify the health endpoint.
+Follow this guide to set up {{PROJECT_NAME}} locally, run the primary workflow, and confirm expected output.
 
 ## Prerequisites
 
 Install these tools before you start:
 
 - Git 2.40 or newer
-- Runtime toolchain (`[Replace with Node.js 22+, Go 1.23+, or Python 3.12+]`)
-- Container runtime (`Docker` or `Podman`) for local database dependencies
-- `curl` for verifying HTTP responses
+- Runtime toolchain: `[Replace with required language runtime and minimum version]`
+- Local dependencies: `[Replace with required local services, or state "None"]`
 
 ## 1. Clone the repository
 
-Clone the source tree and move into the project directory.
+Clone the source tree and change into the project directory.
 
 ```bash
 git clone {{REPO_URL}}
-cd [project-directory]
+cd <project-directory>
 ```
 
-## 2. Configure local environment variables
+## 2. Configure local settings
 
-Copy the example environment file and set required local secrets. See [Configuration](/04-reference/configuration) for every variable and default value.
+Create your local configuration file and set required variables defined in [Configuration](/04-reference/configuration).
 
-```bash
-cp .env.example .env
-```
+- Configuration setup: `[Replace with exact setup command, such as cp .env.example .env]`
+- Required local keys: `[Replace with minimum local variables required to boot]`
 
-Edit `.env` and confirm these values exist:
+## 3. Install dependencies and build
 
-```dotenv
-APP_ENV=development
-PORT=8080
-DATABASE_URL=postgres://app:app@localhost:5432/app_dev
-AUTH_JWT_ISSUER=http://localhost:8081
-```
+Install project dependencies and prepare any local state.
 
-## 3. Start dependencies and apply migrations
+- Install command: `[Replace with dependency install command]`
+- Build or setup command: `[Replace with build or local initialization command]`
 
-Start the local database container and run schema migrations.
+Expected result: `[Replace with expected exit code and build artifact or output summary]`
 
-```bash
-docker compose up -d postgres
-[Replace with migration command, e.g. npm run db:migrate]
-```
+## 4. Run the project
 
-Expected output confirms that PostgreSQL accepts connections and all pending migrations applied with exit code `0`.
+Start {{PROJECT_NAME}} in local development mode or invoke the primary entry point.
 
-## 4. Start the application
+- Run command: `[Replace with start or invocation command]`
 
-Run the development server in the foreground.
+Expected result: `[Replace with visible startup message or command output]`
 
-```bash
-[Replace with start command, e.g. npm run dev]
-```
+## 5. Verify the first run
 
-Expected output shows the HTTP listener bound to `http://localhost:8080`.
+Run one end-to-end check that proves version `{{VERSION}}` is working locally.
 
-## 5. Verify the running service
-
-Send a health check request from a second terminal.
-
-```bash
-curl -fsS http://localhost:8080/health
-```
-
-Expected response:
-
-```json
-{
-  "status": "ok",
-  "version": "1.0.0"
-}
-```
-
-Create a sample item with a bearer token:
-
-```bash
-curl -fsS -X POST http://localhost:8080/v1/items \
-  -H "Authorization: Bearer <local-dev-token>" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Sample record","description":"Created during quickstart verification"}'
-```
-
-Expected response returns HTTP `201 Created` with an `id`, `status` set to `active`, and an ISO-8601 `createdAt` timestamp.
+- Verification command: `[Replace with smoke test command]`
+- Expected output: `[Replace with exact expected status, output payload, or exit code]`
 
 ## Next steps
 
-- Review all HTTP endpoints in [API contract](/04-reference/api-contract).
-- Inspect component boundaries in [System overview](/03-architecture/system-overview).
-- Prepare a production rollout with [Deployment guide](/05-delivery/deployment-guide).
+- Review component boundaries in [System overview](/03-architecture/system-overview).
+- Inspect public interfaces in [API contract](/04-reference/api-contract).
+- Check runtime variables in [Configuration](/04-reference/configuration).
+- Prepare a release rollout with [Deployment guide](/05-delivery/deployment-guide).

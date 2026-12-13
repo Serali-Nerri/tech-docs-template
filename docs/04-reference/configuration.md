@@ -9,39 +9,35 @@ updated: "2026-12-10"
 
 # Configuration
 
-{{PROJECT_NAME}} reads runtime configuration from environment variables at startup. Missing required variables or invalid formats abort process startup with a non-zero exit code before opening network listeners.
+This reference owns every runtime environment variable, configuration key, default value, and startup validation rule for {{PROJECT_NAME}}. Invalid required settings must abort startup with a clear error message before handling work.
 
-## Runtime environment variables
+## Runtime variables
 
 | Variable | Required | Default | Format | Description |
 | --- | --- | --- | --- | --- |
-| `APP_ENV` | No | `production` | `development`, `staging`, `production` | Controls log formatting and strict startup checks |
-| `HOST` | No | `0.0.0.0` | IP address | Interface address for the HTTP server |
-| `PORT` | No | `8080` | Integer (`1` to `65535`) | TCP port for HTTP traffic |
+| `APP_ENV` | No | `production` | `development`, `staging`, `production` | Selects environment mode and strict startup checks |
 | `LOG_LEVEL` | No | `info` | `debug`, `info`, `warn`, `error` | Minimum structured log severity |
-| `SHUTDOWN_TIMEOUT_MS` | No | `15000` | Positive integer | Maximum graceful drain time on `SIGTERM` |
+| `[Replace with bind or port variable]` | No | `[Replace with default]` | `[Replace with format]` | `[Replace with description]` |
+| `[Replace with timeout variable]` | No | `[Replace with default]` | `[Replace with format]` | `[Replace with description]` |
 
-## Database and queue variables
-
-| Variable | Required | Default | Format | Description |
-| --- | --- | --- | --- | --- |
-| `DATABASE_URL` | Yes | None | PostgreSQL URI | Primary relational database connection string |
-| `DB_POOL_MIN` | No | `2` | Positive integer | Minimum idle connections per instance |
-| `DB_POOL_MAX` | No | `20` | Positive integer | Maximum open connections per instance |
-| `DB_STATEMENT_TIMEOUT_MS` | No | `5000` | Positive integer | Per-query execution timeout |
-
-## Security and authentication variables
+## Storage and dependency variables
 
 | Variable | Required | Default | Format | Description |
 | --- | --- | --- | --- | --- |
-| `AUTH_JWT_ISSUER` | Yes | None | HTTPS URL | Expected `iss` claim in incoming JWTs |
-| `AUTH_JWT_AUDIENCE` | Yes | None | String | Expected `aud` claim in incoming JWTs |
-| `AUTH_JWKS_URL` | Yes | None | HTTPS URL | JWKS endpoint used to verify token signatures |
-| `AUTH_JWKS_CACHE_TTL_S` | No | `300` | Positive integer | Cache lifetime in seconds for fetched JWKS keys |
-| `RATE_LIMIT_RPM` | No | `600` | Positive integer | Sustained requests per minute per caller |
+| `[Replace with primary store URI variable]` | `[Replace with Yes or No]` | `[Replace with default or None]` | `[Replace with URI or path format]` | `[Replace with storage target description]` |
+| `[Replace with external dependency variable]` | `[Replace with Yes or No]` | `[Replace with default or None]` | `[Replace with format]` | `[Replace with integration description]` |
+
+## Security variables
+
+| Variable | Required | Default | Format | Description |
+| --- | --- | --- | --- | --- |
+| `[Replace with auth issuer or secret key variable]` | `[Replace with Yes or No]` | None | `[Replace with format]` | `[Replace with security purpose]` |
+| `[Replace with rate limit or TLS variable]` | No | `[Replace with default]` | `[Replace with format]` | `[Replace with security purpose]` |
+
+See [Security and compliance](/03-architecture/security-and-compliance) for credential classification and access-control policies.
 
 ## Secret handling rules
 
-- Inject secrets through your orchestrator secret store (Kubernetes Secrets, AWS Secrets Manager, or Vault). Never commit real `.env` files to Git.
-- Rotate database credentials and signing keys without code changes by updating secret versions and performing a rolling restart.
-- Set `DB_POOL_MAX` so `replicas * DB_POOL_MAX` stays below PostgreSQL `max_connections` with at least 20% headroom for migrations and administration.
+- Inject secrets through your runtime secret manager or deployment platform. Never commit real `.env` files or credentials to version control.
+- Support rotating credentials without code changes by reloading configuration or performing a rolling restart.
+- Document every new variable in this file in the same pull request that introduces it.

@@ -5,34 +5,35 @@ audience: public
 status: template
 owner: "{{OWNER}}"
 updated: "2026-12-10"
+next: false
 ---
 
 # Changelog
 
-All notable changes to {{PROJECT_NAME}} are documented on this page. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to {{PROJECT_NAME}} are recorded on this page. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
 ### Added
 
-- `[Describe newly added user-facing capability.]`
+- `[Replace with newly added user-facing capability]`
 
 ### Changed
 
-- `[Describe behavior or configuration change.]`
+- `[Replace with behavior or configuration change]`
 
 ### Fixed
 
-- `[Describe resolved defect with issue reference.]`
+- `[Replace with resolved defect and issue reference]`
 
-## 1.0.0 (2026-12-10)
+## {{VERSION}} ([YYYY-MM-DD])
 
 ### Added
 
-- Initial HTTP API under `/v1/items` and `/health` documented in [API contract](/04-reference/api-contract).
-- PostgreSQL persistence schema and item lifecycle states documented in [Data model](/04-reference/data-model).
-- Production rollout and smoke-check instructions in [Deployment guide](/05-delivery/deployment-guide).
+- Initial system architecture documented in [System overview](/03-architecture/system-overview).
+- Public interfaces and runtime configuration documented in [API contract](/04-reference/api-contract) and [Configuration](/04-reference/configuration).
+- Delivery verification and rollout procedures documented in [Deployment guide](/05-delivery/deployment-guide) and [Acceptance and QA](/05-delivery/acceptance-and-qa).
 
 ### Security
 
-- Enforced Bearer JWT authentication and workspace-scoped database queries across all `/v1/*` routes.
+- `[Replace with initial security baseline summary or reference Security and compliance]`

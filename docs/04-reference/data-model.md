@@ -9,91 +9,85 @@ updated: "2026-12-10"
 
 # Data model
 
-This reference documents the persistent domain entities, relationships, indexes, and item lifecycle transitions for {{PROJECT_NAME}}.
+This reference owns the persistent entities, relationships, indexes, and lifecycle transitions for {{PROJECT_NAME}}.
 
 ## Entity relationship diagram
 
+Replace the placeholder entities and attributes below with the real persistence schema for {{PROJECT_NAME}}.
+
 ```mermaid
 erDiagram
-    WORKSPACES ||--o{ ITEMS : owns
-    WORKSPACES ||--o{ AUDIT_EVENTS : records
-    ITEMS ||--o{ AUDIT_EVENTS : references
+    PRIMARY_ENTITY ||--o{ RELATED_ENTITY : contains
+    PRIMARY_ENTITY ||--o{ AUDIT_RECORD : logs
 
-    WORKSPACES {
-        uuid id PK
-        string slug UK
-        string display_name
-        timestamptz created_at
-    }
-
-    ITEMS {
-        uuid id PK
-        uuid workspace_id FK
+    PRIMARY_ENTITY {
+        string id PK
         string name
-        text description
         string status
-        jsonb metadata
-        timestamptz created_at
-        timestamptz updated_at
+        timestamp created_at
+        timestamp updated_at
     }
 
-    AUDIT_EVENTS {
-        uuid id PK
-        uuid workspace_id FK
-        uuid item_id FK
-        string actor_id
+    RELATED_ENTITY {
+        string id PK
+        string primary_entity_id FK
+        string label
+        timestamp created_at
+    }
+
+    AUDIT_RECORD {
+        string id PK
+        string primary_entity_id FK
+        string actor
         string action
-        jsonb payload
-        timestamptz occurred_at
+        timestamp occurred_at
     }
 ```
 
-## Core tables
+## Core entities
 
-### `workspaces`
+### Primary Entity
 
-| Column | Type | Constraints | Description |
+| Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| `id` | `uuid` | `PRIMARY KEY` | Immutable workspace identifier (UUIDv7) |
-| `slug` | `varchar(64)` | `NOT NULL, UNIQUE` | URL-safe identifier used in operator tooling |
-| `display_name` | `varchar(120)` | `NOT NULL` | Human-readable workspace name |
-| `created_at` | `timestamptz` | `NOT NULL, DEFAULT now()` | Creation timestamp in UTC |
+| `id` | `[Replace with ID type]` | `PRIMARY KEY` | Immutable entity identifier |
+| `name` | `[Replace with string type]` | `NOT NULL` | `[Replace with domain name description]` |
+| `status` | `[Replace with enum or string type]` | `NOT NULL` | Lifecycle state defined below |
+| `[Replace with domain field]` | `[Replace with field type]` | `[Replace with constraints]` | `[Replace with field purpose]` |
+| `created_at` | `[Replace with timestamp type]` | `NOT NULL` | Creation timestamp in UTC |
+| `updated_at` | `[Replace with timestamp type]` | `NOT NULL` | Last modification timestamp in UTC |
 
-### `items`
+### Related Entity
 
-| Column | Type | Constraints | Description |
+| Field | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| `id` | `uuid` | `PRIMARY KEY` | Immutable item identifier (UUIDv7) |
-| `workspace_id` | `uuid` | `NOT NULL, REFERENCES workspaces(id)` | Owning tenant workspace |
-| `name` | `varchar(160)` | `NOT NULL` | Short item label |
-| `description` | `text` | `NULL` | Optional plain-text notes |
-| `status` | `varchar(24)` | `NOT NULL, DEFAULT 'active'` | Lifecycle state (`draft`, `active`, `archived`) |
-| `metadata` | `jsonb` | `NOT NULL, DEFAULT '{}'` | Flat key-value string attributes |
-| `created_at` | `timestamptz` | `NOT NULL, DEFAULT now()` | Creation timestamp in UTC |
-| `updated_at` | `timestamptz` | `NOT NULL, DEFAULT now()` | Last modification timestamp in UTC |
+| `id` | `[Replace with ID type]` | `PRIMARY KEY` | Immutable record identifier |
+| `primary_entity_id` | `[Replace with ID type]` | `NOT NULL, FOREIGN KEY` | Reference to owning Primary Entity |
+| `[Replace with domain field]` | `[Replace with field type]` | `[Replace with constraints]` | `[Replace with field purpose]` |
+| `created_at` | `[Replace with timestamp type]` | `NOT NULL` | Creation timestamp in UTC |
 
-### Key indexes
+## Indexes and query patterns
 
-- `idx_items_workspace_created_id` on `items (workspace_id, created_at DESC, id DESC)` supports deterministic cursor pagination.
-- `idx_items_workspace_status` on `items (workspace_id, status)` accelerates filtered workspace listings.
-- `idx_audit_events_workspace_time` on `audit_events (workspace_id, occurred_at DESC)` supports compliance queries.
+- `[Replace with primary lookup or list index and the query pattern it serves]`
+- `[Replace with secondary filter or uniqueness constraint]`
 
-## Item state machine
+## Entity lifecycle state machine
 
-Items move through explicit, validated transitions. Direct deletion performs an archive transition so audit references remain intact.
+Document allowed state transitions and which operations trigger them.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> draft: Create as draft
+    [*] --> draft: Create draft
     [*] --> active: Create active
-    draft --> active: Publish item
-    draft --> archived: Archive draft
-    active --> archived: Archive or delete item
-    archived --> active: Restore item
+    draft --> active: Activate
+    draft --> archived: Archive
+    active --> archived: Archive
+    archived --> active: Restore
 ```
 
 ## Schema evolution rules
 
-- Keep migrations backward compatible with the running application version so rollouts require no downtime.
-- Add nullable columns first, backfill in batches, then enforce `NOT NULL` in a later release.
-- Never drop or rename columns still read by live instances.
+- Keep storage migrations backward compatible with running instances so upgrades require no downtime.
+- Add optional fields first, backfill existing records, and enforce required constraints in a follow-up release.
+- Never drop or rename fields still read by active versions.
+- See [System overview](/03-architecture/system-overview) for storage boundaries and [Configuration](/04-reference/configuration) for connection settings.

@@ -19,20 +19,24 @@ hero:
       text: Run the quickstart
       link: /01-getting-started/quickstart
     - theme: alt
-      text: Inspect the API contract
-      link: /04-reference/api-contract
+      text: Read full review
+      link: /review
 
 features:
+  - title: Overview and requirements
+    details: System background, goals, domain glossary, user roles, functional scope, and non-functional targets.
+    link: /00-overview/
+    linkText: Open overview
   - title: System architecture
-    details: Module boundaries, runtime data flow, security controls, and UI specifications.
+    details: Runtime topology, component boundaries, security controls, and interface specifications.
     link: /03-architecture/system-overview
     linkText: View architecture
-  - title: API and data contracts
-    details: Entity schemas, state transitions, environment configuration, and an OpenAPI 3.1 specification.
+  - title: Reference and contracts
+    details: Persistent data models, public API specifications, and runtime configuration variables.
     link: /04-reference/api-contract
     linkText: Open reference
-  - title: Deployment and acceptance
-    details: Production topology, upgrade procedures, QA sign-off criteria, and release history.
+  - title: Delivery and review
+    details: Deployment procedures, QA acceptance records, release history, and compiled review views.
     link: /05-delivery/deployment-guide
     linkText: View delivery docs
 ---

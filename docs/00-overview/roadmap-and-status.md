@@ -15,21 +15,21 @@ Track active releases, planned milestones, and verified deliverables for {{PROJE
 
 | Field | Value |
 | --- | --- |
-| Current version | `v1.0.0` |
+| Current version | `{{VERSION}}` |
 | Release date | `[YYYY-MM-DD]` |
-| Lifecycle state | Active development |
+| Lifecycle state | `[Replace with lifecycle state, such as Active development or Maintenance]` |
 | Primary owner | {{OWNER}} |
-| Support channel | `[Replace with issue tracker or team alias]` |
+| Support channel | `[Replace with issue tracker or team contact]` |
 
 ## Milestone plan
 
-Keep milestones tied to concrete deliverables and exit evidence rather than vague themes.
+Tie every milestone to concrete deliverables and verifiable exit evidence.
 
 | Milestone | Target date | Status | Key deliverables | Exit evidence |
 | --- | --- | --- | --- | --- |
-| `M1: Core API and storage` | `[YYYY-MM-DD]` | Complete | CRUD endpoints, schema migrations, health checks | Passing integration suite and OpenAPI contract |
-| `M2: Security and observability` | `[YYYY-MM-DD]` | In progress | Bearer auth, structured logs, metrics export | Security review checklist and load test report |
-| `M3: Production delivery` | `[YYYY-MM-DD]` | Planned | Container image, deployment guide, QA sign-off | Staging deployment and [Acceptance and QA](/05-delivery/acceptance-and-qa) |
+| `M1: Core foundation` | `[YYYY-MM-DD]` | `[Replace with status]` | `[Replace with core deliverables]` | `[Replace with automated verification gate]` |
+| `M2: Hardening and security` | `[YYYY-MM-DD]` | `[Replace with status]` | `[Replace with security and observability deliverables]` | `[Replace with security and load evidence]` |
+| `M3: Release delivery` | `[YYYY-MM-DD]` | `[Replace with status]` | `[Replace with packaging and delivery deliverables]` | Sign-off in [Acceptance and QA](/05-delivery/acceptance-and-qa) |
 
 ## Deliverable inventory
 
@@ -37,14 +37,14 @@ Record every artifact handed over to stakeholders or downstream integrators.
 
 | Deliverable | Format | Location | Owner | Status |
 | --- | --- | --- | --- | --- |
-| Application container image | OCI image | `[Replace with registry URI]` | {{OWNER}} | Planned |
-| OpenAPI 3.1 contract | YAML | [/openapi.yaml](/openapi.yaml) | {{OWNER}} | Ready |
-| Deployment guide | Markdown | [Deployment guide](/05-delivery/deployment-guide) | {{OWNER}} | Ready |
-| QA sign-off record | Markdown | [Acceptance and QA](/05-delivery/acceptance-and-qa) | {{OWNER}} | Draft |
+| Primary release artifact | `[Replace with package, binary, or image format]` | `[Replace with registry or release URL]` | {{OWNER}} | `[Replace with status]` |
+| OpenAPI 3.1 contract | YAML | [/openapi.yaml](/openapi.yaml) | {{OWNER}} | `[Replace with status]` |
+| Deployment guide | Markdown | [Deployment guide](/05-delivery/deployment-guide) | {{OWNER}} | `[Replace with status]` |
+| QA sign-off record | Markdown | [Acceptance and QA](/05-delivery/acceptance-and-qa) | {{OWNER}} | `[Replace with status]` |
 
 ## Known risks and dependencies
 
 | Risk or dependency | Impact | Mitigation | Owner |
 | --- | --- | --- | --- |
-| Upstream identity provider latency | Elevated p99 latency on authenticated requests | Cache JWKS keys in memory with bounded TTL | {{OWNER}} |
-| Schema migration lock duration | Write stalls during zero-downtime upgrade | Use expand-and-contract migrations without blocking table locks | {{OWNER}} |
+| `[Replace with external dependency or technical risk]` | `[Replace with failure impact]` | `[Replace with concrete mitigation]` | {{OWNER}} |
+| `[Replace with schedule or upgrade risk]` | `[Replace with failure impact]` | `[Replace with concrete mitigation]` | {{OWNER}} |
