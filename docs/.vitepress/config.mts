@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 import {
   getNav,
@@ -10,6 +12,7 @@ import {
 
 interface RawProjectMeta {
   name: string;
+  version: string;
   tagline: string;
   description: string;
   repoUrl: string;
@@ -18,6 +21,7 @@ interface RawProjectMeta {
 }
 
 const PLACEHOLDER_RE = /\{\{[A-Z0-9_]+\}\}/;
+const DOCS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function resolveField(value: string, fallback: string): string {
   return !value || PLACEHOLDER_RE.test(value) ? fallback : value;
@@ -28,6 +32,7 @@ function loadProjectMeta(): RawProjectMeta {
   const raw = JSON.parse(readFileSync(metaPath, 'utf8')) as RawProjectMeta;
   return {
     name: resolveField(raw.name, 'Project Docs'),
+    version: resolveField(raw.version, '0.1.0'),
     tagline: resolveField(raw.tagline, 'Engineering and delivery documentation for software systems.'),
     description: resolveField(raw.description, 'Engineering and delivery documentation for software systems.'),
     repoUrl: resolveField(raw.repoUrl, ''),
@@ -43,6 +48,7 @@ function interpolatePlaceholders(source: string, projectMeta: RawProjectMeta): s
     '{{ORG_NAME}}': projectMeta.orgName,
     '{{OWNER}}': projectMeta.owner,
     '{{REPO_URL}}': projectMeta.repoUrl || 'https://github.com/org/project',
+    '{{VERSION}}': projectMeta.version,
   };
   let out = source;
   for (const [token, value] of Object.entries(tokens)) {
@@ -75,7 +81,12 @@ export default withMermaid({
   },
 
   transformPageData(pageData) {
-    if (PLACEHOLDER_RE.test(pageData.title)) {
+    if (pageData.relativePath === 'review.md') {
+      pageData.title =
+        audience === 'public'
+          ? `${meta.name} External Delivery Review`
+          : `${meta.name} Full Review Document`;
+    } else if (PLACEHOLDER_RE.test(pageData.title)) {
       pageData.title = meta.name;
     }
     const hero = pageData.frontmatter.hero as Record<string, string> | undefined;
@@ -87,6 +98,24 @@ export default withMermaid({
         hero.tagline = meta.tagline;
       }
     }
+  },
+
+  vite: {
+    plugins: [
+      {
+        name: 'reload-review-on-doc-change',
+        handleHotUpdate({ file, server }) {
+          const resolvedFile = path.resolve(file);
+          if (
+            resolvedFile.startsWith(`${DOCS_DIR}${path.sep}`) &&
+            resolvedFile.endsWith('.md') &&
+            !resolvedFile.endsWith('[view].md')
+          ) {
+            server.ws.send({ type: 'full-reload' });
+          }
+        },
+      },
+    ],
   },
 
   themeConfig: {

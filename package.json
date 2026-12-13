@@ -10,6 +10,8 @@
     "build:public": "DOCS_AUDIENCE=public vitepress build docs",
     "preview": "vitepress preview docs",
     "preview:public": "DOCS_AUDIENCE=public vitepress preview docs",
+    "compile": "node scripts/compile-docs.mjs",
+    "compile:public": "DOCS_AUDIENCE=public node scripts/compile-docs.mjs",
     "check": "node scripts/check-docs.mjs",
     "check:strict": "node scripts/check-docs.mjs --strict",
     "init:project": "node scripts/init-project.mjs"

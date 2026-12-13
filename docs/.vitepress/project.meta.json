@@ -1,5 +1,6 @@
 {
   "name": "{{PROJECT_NAME}}",
+  "version": "{{VERSION}}",
   "tagline": "{{PROJECT_SUMMARY}}",
   "description": "{{PROJECT_SUMMARY}}",
   "repoUrl": "{{REPO_URL}}",

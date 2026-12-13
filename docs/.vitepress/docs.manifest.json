@@ -1,0 +1,302 @@
+{
+  "nav": [
+    {
+      "text": "Overview",
+      "link": "/00-overview/",
+      "audience": "public",
+      "activeMatch": "^/00-overview/"
+    },
+    {
+      "text": "Quickstart",
+      "link": "/01-getting-started/quickstart",
+      "audience": "public",
+      "activeMatch": "^/01-getting-started/"
+    },
+    {
+      "text": "Requirements",
+      "link": "/02-requirements/product-scope",
+      "audience": "public",
+      "activeMatch": "^/02-requirements/"
+    },
+    {
+      "text": "Architecture",
+      "link": "/03-architecture/system-overview",
+      "audience": "public",
+      "activeMatch": "^/03-architecture/"
+    },
+    {
+      "text": "Reference",
+      "link": "/04-reference/api-contract",
+      "audience": "public",
+      "activeMatch": "^/04-reference/"
+    },
+    {
+      "text": "Delivery",
+      "link": "/05-delivery/deployment-guide",
+      "audience": "public",
+      "activeMatch": "^/05-delivery/"
+    },
+    {
+      "text": "Full review",
+      "link": "/review",
+      "audience": "public",
+      "activeMatch": "^/review$"
+    },
+    {
+      "text": "Internal",
+      "link": "/internal/",
+      "audience": "internal",
+      "activeMatch": "^/internal/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "text": "Overview",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Project overview",
+          "link": "/00-overview/",
+          "summary": "System background, goals, non-goals, document map, and domain glossary.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Roadmap and status",
+          "link": "/00-overview/roadmap-and-status",
+          "summary": "Active release milestones, deliverables, and open risk log.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "getting-started",
+      "text": "Getting started",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Quickstart",
+          "link": "/01-getting-started/quickstart",
+          "summary": "Local environment setup, first run, and verification steps.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "requirements",
+      "text": "Requirements",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Product scope",
+          "link": "/02-requirements/product-scope",
+          "summary": "User roles, functional capabilities, exclusions, and acceptance criteria.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Non-functional targets",
+          "link": "/02-requirements/non-functional",
+          "summary": "Measurable latency, availability, security, and compatibility targets.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "text": "Architecture",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "System overview",
+          "link": "/03-architecture/system-overview",
+          "summary": "Runtime topology, module boundaries, request flow, and technology stack.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Security and compliance",
+          "link": "/03-architecture/security-and-compliance",
+          "summary": "Trust boundaries, authentication, data protection, and compliance controls.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "UI design system",
+          "link": "/03-architecture/ui-design",
+          "summary": "Design tokens, breakpoints, interaction states, and accessibility baseline.",
+          "required": false,
+          "profiles": ["full"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "text": "Reference",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Data model",
+          "link": "/04-reference/data-model",
+          "summary": "Persistent entities, relationships, indexes, and lifecycle transitions.",
+          "required": true,
+          "profiles": ["full", "service", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "API contract",
+          "link": "/04-reference/api-contract",
+          "summary": "HTTP conventions, authentication headers, error payloads, and OpenAPI 3.1 schema.",
+          "required": true,
+          "profiles": ["full", "service"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Configuration",
+          "link": "/04-reference/configuration",
+          "summary": "Runtime environment variables, types, defaults, and startup validation.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "text": "Delivery",
+      "audience": "public",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Deployment guide",
+          "link": "/05-delivery/deployment-guide",
+          "summary": "Environment prerequisites, rollout sequence, and post-deploy checks.",
+          "required": true,
+          "profiles": ["full", "service", "cli"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Acceptance and QA",
+          "link": "/05-delivery/acceptance-and-qa",
+          "summary": "Verification summary, sign-off records, and known release limitations.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Changelog",
+          "link": "/05-delivery/changelog",
+          "summary": "Chronological record of notable releases and breaking changes.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "internal-engineering",
+      "text": "Internal engineering",
+      "audience": "internal",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Workspace guide",
+          "link": "/internal/",
+          "summary": "Audience boundary rules, frontmatter schema, and internal doc map.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Coding standards",
+          "link": "/internal/engineering/coding-standards",
+          "summary": "Repository conventions, code style, commit format, and PR checklist.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "Testing strategy",
+          "link": "/internal/engineering/testing-strategy",
+          "summary": "Unit, integration, contract, and end-to-end verification gates.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "adrs-and-rfcs",
+      "text": "ADRs and RFCs",
+      "audience": "internal",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "ADR index",
+          "link": "/internal/adr/",
+          "summary": "Index of architecture decision records and lifecycle statuses.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "ADR-0001 template",
+          "link": "/internal/adr/ADR-0001-template",
+          "summary": "Starter architecture decision record capturing context and trade-offs.",
+          "required": false,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "RFC index",
+          "link": "/internal/rfc/",
+          "summary": "Index of technical design proposals and review statuses.",
+          "required": true,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        },
+        {
+          "text": "RFC-0001 template",
+          "link": "/internal/rfc/RFC-0001-template",
+          "summary": "Starter technical design proposal for pre-implementation review.",
+          "required": false,
+          "profiles": ["full", "service", "cli", "library"],
+          "includeInBundle": true
+        }
+      ]
+    },
+    {
+      "id": "runbooks",
+      "text": "Runbooks",
+      "audience": "internal",
+      "collapsed": false,
+      "items": [
+        {
+          "text": "Release and rollback",
+          "link": "/internal/runbooks/release-and-rollback",
+          "summary": "Production release checklist, anomaly triage, and rollback procedure.",
+          "required": false,
+          "profiles": ["full", "service", "cli"],
+          "includeInBundle": true
+        }
+      ]
+    }
+  ]
+}

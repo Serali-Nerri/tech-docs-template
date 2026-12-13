@@ -25,6 +25,11 @@ jobs:
       - name: Validate documentation metadata and links
         run: npm run check
 
+      - name: Compile single-document review bundles
+        run: |
+          npm run compile
+          npm run compile:public
+
       - name: Build full documentation site
         run: npm run build
 
@@ -33,6 +38,14 @@ jobs:
 
       - name: Verify audience isolation in built outputs
         run: |
+          test -f dist-review/spec-all.md
+          test -f dist-review/spec-public.md
           test -f docs/.vitepress/dist/internal/index.html
+          test -f docs/.vitepress/dist/review.html
           test ! -e docs/.vitepress/dist-public/internal
           test -f docs/.vitepress/dist-public/openapi.yaml
+          test -f docs/.vitepress/dist-public/review.html
+          grep -q 'ch-internal-index' dist-review/spec-all.md
+          grep -q 'ch-internal-index' docs/.vitepress/dist/review.html
+          ! grep -q 'ch-internal-' dist-review/spec-public.md
+          ! grep -q 'ch-internal-' docs/.vitepress/dist-public/review.html

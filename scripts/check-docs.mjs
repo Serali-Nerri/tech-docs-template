@@ -1,12 +1,18 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  collectMarkdownFiles,
+  parseFrontmatter,
+  resolveDocRoute,
+  stripCodeBlocks,
+} from './lib/docs-core.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS_DIR = path.join(ROOT_DIR, 'docs');
 const PUBLIC_ASSETS_DIR = path.join(DOCS_DIR, 'public');
 const INTERNAL_DIR = path.join(DOCS_DIR, 'internal');
-const MANIFEST_PATH = path.join(DOCS_DIR, '.vitepress', 'manifest.ts');
+const MANIFEST_PATH = path.join(DOCS_DIR, '.vitepress', 'docs.manifest.json');
 const META_PATH = path.join(DOCS_DIR, '.vitepress', 'project.meta.json');
 const OPENAPI_PATH = path.join(PUBLIC_ASSETS_DIR, 'openapi.yaml');
 
@@ -22,6 +28,7 @@ const VALID_DOC_TYPES = new Set([
 ]);
 const VALID_AUDIENCES = new Set(['public', 'internal']);
 const VALID_STATUSES = new Set(['template', 'draft', 'review', 'published']);
+const DYNAMIC_ROUTES = new Set(['/review']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PLACEHOLDER_RE = /\{\{[A-Z0-9_]+\}\}/g;
 
@@ -33,103 +40,6 @@ const errors = [];
 function addError(file, message) {
   const rel = path.relative(ROOT_DIR, file);
   errors.push(`${rel}: ${message}`);
-}
-
-function collectMarkdownFiles(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === '.vitepress' || entry.name === 'public') {
-        continue;
-      }
-      collectMarkdownFiles(full, out);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
-function parseFrontmatter(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  if (!match) {
-    return null;
-  }
-  const fields = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
-    if (!kv) {
-      continue;
-    }
-    const rawValue = kv[2].trim();
-    const unquoted =
-      (rawValue.startsWith('"') && rawValue.endsWith('"')) ||
-      (rawValue.startsWith("'") && rawValue.endsWith("'"))
-        ? rawValue.slice(1, -1)
-        : rawValue;
-    fields[kv[1]] = unquoted;
-  }
-  return { fields, body: content.slice(match[0].length) };
-}
-
-function stripCodeBlocks(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  const kept = [];
-  let fence = null;
-
-  for (const line of lines) {
-    const trimmed = line.trimStart();
-    if (!fence) {
-      const open = trimmed.match(/^(`{3,}|~{3,})/);
-      if (open) {
-        fence = open[1][0].repeat(open[1].length);
-        kept.push('');
-        continue;
-      }
-      kept.push(line.replace(/`[^`]*`/g, ''));
-    } else {
-      if (trimmed.startsWith(fence) && trimmed.slice(fence.length).trim() === '') {
-        fence = null;
-      }
-      kept.push('');
-    }
-  }
-  return kept.join('\n');
-}
-
-function resolveDocRoute(rawTarget, sourceFile) {
-  const clean = rawTarget.split('#')[0].split('?')[0].trim();
-  if (!clean) {
-    return { kind: 'anchor' };
-  }
-
-  const isRootAbsolute = clean.startsWith('/');
-  if (isRootAbsolute) {
-    const publicAsset = path.join(PUBLIC_ASSETS_DIR, clean.slice(1));
-    if (existsSync(publicAsset) && statSync(publicAsset).isFile()) {
-      return { kind: 'asset', resolved: publicAsset };
-    }
-  }
-
-  const basePath = isRootAbsolute
-    ? path.join(DOCS_DIR, clean.slice(1))
-    : path.resolve(path.dirname(sourceFile), clean);
-
-  const candidates = [];
-  if (clean.endsWith('/')) {
-    candidates.push(path.join(basePath, 'index.md'));
-  } else if (clean.endsWith('.md')) {
-    candidates.push(basePath);
-  } else {
-    candidates.push(`${basePath}.md`, path.join(basePath, 'index.md'), basePath);
-  }
-
-  for (const candidate of candidates) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return { kind: 'doc', resolved: candidate };
-    }
-  }
-  return { kind: 'missing', resolved: basePath };
 }
 
 function isInsideInternal(targetPath) {
@@ -196,12 +106,13 @@ function checkMarkdownFile(filePath) {
       href.startsWith('https://') ||
       href.startsWith('mailto:') ||
       href.startsWith('tel:') ||
-      href.startsWith('#')
+      href.startsWith('#') ||
+      DYNAMIC_ROUTES.has(href)
     ) {
       continue;
     }
 
-    const result = resolveDocRoute(href, filePath);
+    const result = resolveDocRoute(href, filePath, DOCS_DIR, PUBLIC_ASSETS_DIR);
     if (result.kind === 'missing') {
       addError(filePath, `broken link "${href}"`);
       continue;
@@ -248,11 +159,35 @@ function checkManifest() {
     addError(MANIFEST_PATH, 'manifest file is missing');
     return;
   }
-  const content = readFileSync(MANIFEST_PATH, 'utf8');
-  const linkRe = /link:\s*['"]([^'"]+)['"]/g;
-  for (const match of content.matchAll(linkRe)) {
-    const link = match[1];
-    const result = resolveDocRoute(link, path.join(DOCS_DIR, 'index.md'));
+
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+  } catch (err) {
+    addError(MANIFEST_PATH, `invalid JSON (${err.message})`);
+    return;
+  }
+
+  const links = [];
+  for (const navItem of manifest.nav ?? []) {
+    if (typeof navItem.link === 'string') {
+      links.push(navItem.link);
+    }
+  }
+  for (const section of manifest.sections ?? []) {
+    for (const item of section.items ?? []) {
+      if (typeof item.link === 'string') {
+        links.push(item.link);
+      }
+    }
+  }
+
+  const indexFile = path.join(DOCS_DIR, 'index.md');
+  for (const link of links) {
+    if (DYNAMIC_ROUTES.has(link)) {
+      continue;
+    }
+    const result = resolveDocRoute(link, indexFile, DOCS_DIR, PUBLIC_ASSETS_DIR);
     if (result.kind !== 'doc') {
       addError(MANIFEST_PATH, `manifest link "${link}" does not resolve to a markdown file`);
     }
