@@ -325,7 +325,7 @@ function expandSnippetDirective(relTarget, docsDir, meta) {
 
     blocks.push(
       [
-        '<details>',
+        '<details id="openapi-spec">',
         `<summary>Full OpenAPI specification (${publicHref})</summary>`,
         '',
         `${fence}yaml`,
@@ -363,6 +363,15 @@ function rewriteLinksOutsideInlineCode(line, context) {
         ) {
           return full;
         }
+        if (context.mode === 'html') {
+          const cleanHref = href.split('#')[0].split('?')[0].trim();
+          if (cleanHref === '/review' || cleanHref === '/review/' || cleanHref === '/') {
+            return `${prefix}#top${suffix}`;
+          }
+          if (cleanHref === '/openapi.yaml' || cleanHref === '/openapi.yml') {
+            return `${prefix}#openapi-spec${suffix}`;
+          }
+        }
         const resolved = resolveDocRoute(
           href,
           context.sourceFile,
@@ -373,6 +382,11 @@ function rewriteLinksOutsideInlineCode(line, context) {
           const anchor = context.fileToAnchor.get(path.resolve(resolved.resolved));
           if (anchor) {
             return `${prefix}#${anchor}${suffix}`;
+          }
+        } else if (context.mode === 'html' && resolved.kind === 'asset') {
+          const assetName = path.basename(resolved.resolved).toLowerCase();
+          if (assetName === 'openapi.yaml' || assetName === 'openapi.yml') {
+            return `${prefix}#openapi-spec${suffix}`;
           }
         }
         return full;
@@ -501,6 +515,7 @@ export function compileDocumentation({ rootDir, audience, mode = 'markdown' }) {
       publicAssetsDir,
       fileToAnchor,
       meta,
+      mode,
     });
 
     chapters.push({
@@ -519,7 +534,7 @@ export function compileDocumentation({ rootDir, audience, mode = 'markdown' }) {
       unresolvedBrackets: found.brackets,
     });
 
-    if (mode === 'vitepress') {
+    if (mode === 'vitepress' || mode === 'html') {
       renderedChapters.push(
         `<div class="review-chapter-break" id="${entry.anchor}"></div>\n\n${transformed}`,
       );
@@ -565,6 +580,7 @@ export function compileDocumentation({ rootDir, audience, mode = 'markdown' }) {
 
   return {
     audience: resolvedAudience,
+    meta,
     markdown,
     chapters,
     totals: {

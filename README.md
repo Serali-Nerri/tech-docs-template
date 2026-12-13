@@ -12,7 +12,7 @@ This repository is a reusable English technical documentation template built wit
 - Dual-audience builds controlled by `DOCS_AUDIENCE`:
   - `npm run build` outputs the full engineering and delivery site to `docs/.vitepress/dist`.
   - `npm run build:public` excludes `docs/internal/**` and outputs the external delivery site to `docs/.vitepress/dist-public`.
-- Compiled single-file Markdown review bundles (`dist-review/spec-all.md`, `dist-review/spec-public.md`) and a built-in `/review` route with one-click browser PDF export.
+- Standalone, offline double-clickable single-file HTML review documents (`dist-review/spec-all.html`, `dist-review/spec-public.html`) with embedded Mermaid diagrams, chapter filtering, dark mode, and one-click PDF export, plus companion `.md` bundles and the built-in `/review` route.
 - Embedded OpenAPI 3.1 contract (`docs/public/openapi.yaml`) rendered inside `docs/04-reference/api-contract.md` and served at `/openapi.yaml`.
 - Built-in local search, dark mode, Mermaid diagrams, and print-to-PDF CSS rules.
 - Zero-dependency Node ESM scripts for project initialization, profile pruning, full-document compilation, and automated validation.
@@ -73,8 +73,8 @@ This repository is a reusable English technical documentation template built wit
 | `npm run build:public` | Build external site to `docs/.vitepress/dist-public` (excludes `internal/**`) |
 | `npm run preview` | Preview built full site locally |
 | `npm run preview:public` | Preview built external site locally |
-| `npm run compile` | Compile full review Markdown bundle to `dist-review/spec-all.md` |
-| `npm run compile:public` | Compile external delivery Markdown bundle to `dist-review/spec-public.md` |
+| `npm run compile` | Compile full review standalone HTML (`dist-review/spec-all.html`) and companion Markdown (`dist-review/spec-all.md`) |
+| `npm run compile:public` | Compile external delivery standalone HTML (`dist-review/spec-public.html`) and companion Markdown (`dist-review/spec-public.md`) |
 | `npm run check` | Validate frontmatter, audience boundaries, manifest registration, links, and OpenAPI 3.1, then print a review summary |
 | `npm run check:strict` | Run all checks and fail if any `{{TOKEN}}` or bracket placeholder remains |
 
@@ -87,9 +87,11 @@ This repository is a reusable English technical documentation template built wit
 │   ├── workflows/docs-ci.yml          # CI checks and dual-audience builds
 │   └── pull_request_template.md       # PR documentation and reviewer checklist
 ├── scripts/
-│   ├── lib/docs-core.mjs              # Shared manifest, frontmatter, link, and compiler helpers
+│   ├── lib/
+│   │   ├── docs-core.mjs              # Shared manifest, frontmatter, link, and compiler helpers
+│   │   └── render-html.mjs            # Self-contained offline HTML renderer (Shiki + inline Mermaid)
 │   ├── check-docs.mjs                 # Frontmatter, audience, orphan, link, and placeholder validator
-│   ├── compile-docs.mjs               # Single-file Markdown review bundle generator
+│   ├── compile-docs.mjs               # Single-file HTML and Markdown review bundle generator
 │   └── init-project.mjs               # Idempotent template initializer and profile pruner CLI
 └── docs/
     ├── .vitepress/
@@ -118,17 +120,21 @@ This repository is a reusable English technical documentation template built wit
 
 ## Full-document review and exporting PDFs
 
-Generate single-file Markdown bundles for offline review, diffing, or AI review:
+Generate self-contained, double-clickable single-file HTML review documents (zero server required, 100% offline) alongside companion Markdown bundles:
 
 ```bash
-npm run compile         # writes dist-review/spec-all.md
-npm run compile:public  # writes dist-review/spec-public.md
+npm run compile         # writes dist-review/spec-all.html and dist-review/spec-all.md
+npm run compile:public  # writes dist-review/spec-public.html and dist-review/spec-public.md
 ```
 
-Each bundle includes a cover metadata table, status breakdown, table of contents, expanded code snippets, and rewritten cross-chapter links.
+Pass `--format html` or `--format md` to emit only one format (for example, `node scripts/compile-docs.mjs --format html`).
 
-Export a complete PDF directly from the browser using the built-in `/review` route:
+Each standalone HTML document includes a sticky searchable chapter sidebar, cover metadata table, status breakdown, expanded code snippets with syntax highlighting, offline Mermaid diagrams, rewritten cross-chapter links, light and dark themes, and a **Print / Export PDF** button.
 
-1. Build and preview the target audience (`npm run build && npm run preview` for the full set, or `npm run build:public && npm run preview:public` for external delivery).
-2. Open `/review` in Chrome or Edge.
-3. Click **Print / Export PDF** in the review toolbar and save as PDF. `docs/.vitepress/theme/custom.css` hides navigation bars, sidebars, outlines, toolbars, and footers under `@media print`.
+Export a complete PDF directly from the standalone HTML file:
+
+1. Run `npm run compile` (full set) or `npm run compile:public` (external delivery).
+2. Double-click `dist-review/spec-all.html` or `dist-review/spec-public.html` to open it in Chrome or Edge.
+3. Click **Print / Export PDF** in the top bar and save as PDF. Print CSS hides the sidebar and toolbar, enforces light mode, inserts chapter page breaks, and keeps code blocks, tables, and diagrams intact.
+
+For live server browsing inside VitePress, you can also open the built-in `/review` route via `npm run preview` or `npm run preview:public`, or use the companion `.md` bundle for diffing and AI review.

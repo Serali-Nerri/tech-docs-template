@@ -21,7 +21,7 @@ Check all documentation surfaces updated or verified in this pull request:
 
 Provide reviewers with direct review entry points and a concise reading map:
 
-- Compiled bundle path (`dist-review/spec-all.md` or `dist-review/spec-public.md`) or `/review` preview URL.
+- Standalone HTML review file (`dist-review/spec-all.html` or `dist-review/spec-public.html`) as the primary reviewer entry point, plus optional companion `.md` bundle or `/review` preview URL.
 - Chapter-by-chapter summary of changes for every modified documentation page.
 
 ## Verification

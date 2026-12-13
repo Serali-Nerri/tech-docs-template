@@ -19,10 +19,11 @@ Every Markdown page belongs to either the `public` or `internal` audience. Direc
 
 ### Compiled review outputs
 
-Two compiled views assemble all registered chapters in manifest reading order with expanded code snippets, normalized heading levels, and rewritten internal links:
+Three compiled outputs assemble all registered chapters in manifest reading order with expanded code snippets, normalized heading levels, and rewritten internal links:
 
-- Single-file Markdown bundles produced by `npm run compile` (`dist-review/spec-all.md`) and `npm run compile:public` (`dist-review/spec-public.md`).
-- The built-in `/review` route rendered by `docs/[view].md` and `docs/[view].paths.ts`, which renders the active audience bundle in the browser with a **Print / Export PDF** button.
+- **Primary deliverable.** Standalone, offline double-clickable single-file HTML bundles produced by `npm run compile` (`dist-review/spec-all.html`) and `npm run compile:public` (`dist-review/spec-public.html`). Each file embeds syntax highlighting, interactive chapter filtering, dark mode, Mermaid diagrams, and a one-click **Print / Export PDF** button with zero server required.
+- **Secondary Markdown bundle.** Single-file Markdown bundles written alongside the HTML output (`dist-review/spec-all.md` and `dist-review/spec-public.md`) for diffing or AI review. Pass `--format html` or `--format md` to emit only one format.
+- **Secondary live route.** The built-in `/review` route rendered by `docs/[view].md` and `docs/[view].paths.ts` for browsing inside VitePress preview.
 
 ## Canonical ownership table
 
@@ -76,10 +77,10 @@ Execute documentation changes in three ordered passes so downstream chapters ref
    ```
 
 2. Confirm `npm run check:strict` exits with code 0 and reports zero unresolved tokens and zero unresolved bracket placeholders.
-3. Inspect the generated review bundle (`dist-review/spec-all.md` for internal review or `dist-review/spec-public.md` for external delivery).
+3. Inspect the generated standalone HTML review document (`dist-review/spec-all.html` for internal review or `dist-review/spec-public.html` for external delivery) by opening it directly in a browser.
 4. Hand the reviewer three concrete items:
-   - The compiled Markdown file path (`dist-review/spec-all.md` or `dist-review/spec-public.md`).
-   - The `/review` route URL from `npm run preview` or `npm run preview:public`.
+   - The standalone HTML review file path (`dist-review/spec-all.html` or `dist-review/spec-public.html`) for direct offline review and PDF export.
+   - The companion Markdown bundle (`dist-review/spec-all.md` or `dist-review/spec-public.md`) and optional `/review` preview URL from `npm run preview` or `npm run preview:public`.
    - A chapter-by-chapter delta summary listing what changed in each updated page.
 
 ## Non-negotiable rules
