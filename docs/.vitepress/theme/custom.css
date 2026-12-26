@@ -1,4 +1,9 @@
+@import './document-layout.css';
+
 :root {
+  --vp-font-family-base: var(--font-sans);
+  --vp-font-family-mono: var(--font-mono);
+  --vp-code-line-height: 1.6;
   --vp-c-brand-1: #2563eb;
   --vp-c-brand-2: #1d4ed8;
   --vp-c-brand-3: #1e40af;
@@ -12,137 +17,41 @@
   --vp-c-brand-soft: rgba(96, 165, 250, 0.16);
 }
 
-.vp-doc table {
-  display: table;
-  width: 100%;
+.VPDoc > .container > .content {
+  container-type: inline-size;
+}
+
+.vp-doc {
+  --doc-ink: var(--vp-c-text-1);
+  --doc-paper: var(--vp-c-bg);
+}
+
+.vp-doc h2 {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.vp-doc h2 .header-anchor {
+  top: 0;
+}
+
+/* Use the existing compact menu until all the section links fit. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .VPNavBar .VPNavBarMenu,
+  .VPNavBar .VPNavBarExtra {
+    display: none;
+  }
+
+  .VPNavBar .VPNavBarHamburger {
+    display: flex;
+  }
+
+  .VPNav .VPNavScreen {
+    display: block;
+  }
 }
 
 .mermaid-diagram {
   margin: 1.25rem 0;
   overflow-x: auto;
-}
-
-.review-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin: 0 0 1.5rem;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  background-color: var(--vp-c-bg-soft);
-}
-
-.review-toolbar-note {
-  margin: 0 !important;
-  font-size: 0.9rem;
-  color: var(--vp-c-text-2);
-}
-
-.review-print-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.45rem 0.95rem;
-  border: 1px solid var(--vp-c-brand-1);
-  border-radius: 6px;
-  background-color: var(--vp-c-brand-1);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.review-print-btn:hover {
-  background-color: var(--vp-c-brand-2);
-  border-color: var(--vp-c-brand-2);
-}
-
-.review-chapter-break {
-  margin: 2.75rem 0 1.25rem;
-  border-top: 1px solid var(--vp-c-divider);
-  padding-top: 0.25rem;
-}
-
-@media print {
-  .VPNav,
-  .VPSidebar,
-  .VPLocalNav,
-  .VPDocAside,
-  .VPFooter,
-  .VPDocFooter,
-  .VPSkipLink,
-  .review-toolbar {
-    display: none !important;
-  }
-
-  .VPContent,
-  .VPDoc,
-  .VPDoc .container,
-  .VPDoc .content,
-  .VPDoc .content-container {
-    margin: 0 !important;
-    padding: 0 !important;
-    max-width: 100% !important;
-    width: 100% !important;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-
-  .review-chapter-break {
-    break-before: page;
-    page-break-before: always;
-    border: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  details:not([open]) > :not(summary) {
-    display: none !important;
-  }
-
-  .vp-doc a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.85em;
-    color: #4b5563;
-  }
-
-  .vp-doc table {
-    overflow: visible !important;
-    max-width: 100% !important;
-    font-size: 0.85rem;
-  }
-
-  .vp-doc div[class*='language-'],
-  pre {
-    overflow: visible !important;
-    max-width: 100% !important;
-    white-space: pre-wrap !important;
-    word-break: break-word !important;
-  }
-
-  .mermaid-diagram {
-    overflow: visible !important;
-    max-width: 100% !important;
-  }
-
-  .mermaid-diagram svg {
-    max-width: 100% !important;
-    height: auto !important;
-  }
-
-  pre,
-  blockquote,
-  table,
-  .mermaid-diagram {
-    break-inside: avoid;
-  }
 }

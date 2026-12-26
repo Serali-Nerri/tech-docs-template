@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createMarkdownRenderer } from 'vitepress';
+import { wrapTables } from './markdown.mjs';
 
 function escapeHtml(value) {
   return String(value)
@@ -60,6 +61,21 @@ function renderSidebarNav(chapters) {
     .join('\n');
 }
 
+// Reuse the theme's variable Latin subset without a network request or a second font package.
+function standaloneFontStyles(docsDir) {
+  const fontUrl = new URL('fonts/inter-roman-latin.woff2', import.meta.resolve('vitepress/theme'));
+  const font = readFileSync(fontUrl, 'base64');
+  const license = readFileSync(path.join(docsDir, 'public', 'licenses', 'inter.txt'), 'utf8');
+  return `
+/* ${license} */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(data:font/woff2;base64,${font}) format('woff2');
+}`;
+}
+
 const STYLESHEET = `
 :root {
   --bg: #ffffff;
@@ -68,11 +84,10 @@ const STYLESHEET = `
   --topbar-bg: rgba(255, 255, 255, 0.9);
   --text-1: #0f172a;
   --text-2: #475569;
-  --text-3: #64748b;
+  --text-3: #596a80;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --brand: #2563eb;
-  --brand-hover: #1d4ed8;
   --brand-soft: rgba(37, 99, 235, 0.1);
   --code-bg: #f8fafc;
   --code-inline-bg: #f1f5f9;
@@ -83,8 +98,6 @@ const STYLESHEET = `
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --sidebar-width: 280px;
   --topbar-height: 56px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 :root[data-theme="dark"] {
@@ -94,11 +107,10 @@ const STYLESHEET = `
   --topbar-bg: rgba(15, 23, 42, 0.9);
   --text-1: #f1f5f9;
   --text-2: #94a3b8;
-  --text-3: #64748b;
+  --text-3: #94a3b8;
   --border: #1e293b;
   --border-strong: #334155;
   --brand: #60a5fa;
-  --brand-hover: #3b82f6;
   --brand-soft: rgba(96, 165, 250, 0.14);
   --code-bg: #111827;
   --code-inline-bg: #1e293b;
@@ -127,8 +139,8 @@ body {
   background: var(--bg);
   color: var(--text-1);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.65;
+  font-size: 0.875rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -160,7 +172,7 @@ body {
   display: block;
   color: var(--text-1);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   text-decoration: none;
   margin-bottom: 0.5rem;
@@ -182,7 +194,7 @@ body {
   align-items: center;
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
   border: 1px solid var(--border);
@@ -199,7 +211,7 @@ body {
 .badge-audience-public {
   background: rgba(16, 185, 129, 0.12);
   border-color: transparent;
-  color: #059669;
+  color: #047857;
 }
 
 :root[data-theme="dark"] .badge-audience-public {
@@ -208,7 +220,7 @@ body {
 }
 
 .sidebar-stats {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--text-3);
   margin-bottom: 0.75rem;
 }
@@ -220,8 +232,7 @@ body {
   border-radius: 6px;
   background: var(--bg);
   color: var(--text-1);
-  font-family: inherit;
-  font-size: 0.84rem;
+  font: inherit;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -243,9 +254,9 @@ body {
 
 .nav-section-title {
   padding: 0.25rem 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--text-3);
 }
@@ -264,8 +275,7 @@ body {
   padding: 0.38rem 0.55rem;
   border-radius: 6px;
   color: var(--text-2);
-  font-size: 0.84rem;
-  line-height: 1.35;
+  line-height: 1.4;
   text-decoration: none;
   transition: background-color 0.12s ease, color 0.12s ease;
 }
@@ -282,16 +292,15 @@ body {
 }
 
 .nav-link-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .status-pill {
   flex-shrink: 0;
   padding: 0.05rem 0.4rem;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   text-transform: lowercase;
   background: var(--bg-muted);
@@ -330,14 +339,13 @@ body {
 
 .nav-empty {
   margin: 0.75rem 0.5rem;
-  font-size: 0.84rem;
   color: var(--text-3);
 }
 
 .sidebar-footer {
   padding: 0.65rem 1rem;
   border-top: 1px solid var(--border);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
@@ -353,6 +361,7 @@ body {
 }
 
 .main {
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
   margin-left: var(--sidebar-width);
@@ -387,13 +396,14 @@ body {
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
-  font-size: 0.9rem;
   color: var(--text-2);
 }
 
 .topbar-project {
   font-weight: 600;
   color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -407,13 +417,6 @@ body {
   text-overflow: ellipsis;
 }
 
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -425,7 +428,7 @@ body {
   background: var(--bg);
   color: var(--text-1);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
@@ -437,75 +440,27 @@ body {
   background: var(--bg-muted);
 }
 
-.btn-primary {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #ffffff;
-}
-
-.btn-primary:hover {
-  border-color: var(--brand-hover);
-  background: var(--brand-hover);
-}
-
-:root[data-theme="dark"] .btn-primary {
-  color: #0f172a;
-}
-
 .btn-icon {
   display: none;
   padding: 0.42rem;
 }
 
 .doc-content {
-  width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 2rem 2rem 5rem;
+  --doc-ink: var(--text-1);
+  --doc-paper: var(--bg);
+  --wide-gutters: 4rem;
+  width: calc(100% - var(--wide-gutters));
+  padding-block: 2.5rem 5rem;
 }
 
-.doc-content h1,
-.doc-content h2,
-.doc-content h3,
-.doc-content h4,
-.doc-content h5,
-.doc-content h6 {
+.doc-content :is(h1, h2, h3, h4, h5, h6) {
   position: relative;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  color: var(--text-1);
   scroll-margin-top: calc(var(--topbar-height) + 20px);
-}
-
-.doc-content h1 {
-  margin-top: 0;
-  font-size: 2rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.doc-content h2 {
-  font-size: 1.45rem;
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.doc-content h3 {
-  font-size: 1.18rem;
-}
-
-.doc-content h4 {
-  font-size: 1rem;
 }
 
 .header-anchor {
   position: absolute;
-  left: -1.15em;
   top: 0;
-  padding-right: 0.25em;
   color: var(--brand);
   font-weight: 500;
   text-decoration: none;
@@ -522,10 +477,6 @@ body {
   opacity: 0.85;
 }
 
-.doc-content p {
-  margin: 0 0 1rem;
-}
-
 .doc-content a {
   color: var(--brand);
   text-decoration: none;
@@ -538,12 +489,7 @@ body {
 
 .doc-content ul,
 .doc-content ol {
-  margin: 0 0 1rem;
-  padding-left: 1.45rem;
-}
-
-.doc-content li + li {
-  margin-top: 0.3rem;
+  padding-left: 1.25rem;
 }
 
 .doc-content hr {
@@ -566,32 +512,25 @@ body {
 }
 
 .doc-content :not(pre) > code {
-  padding: 0.14rem 0.38rem;
   border-radius: 4px;
   background: var(--code-inline-bg);
   color: var(--code-inline-text);
-  font-family: var(--font-mono);
-  font-size: 0.86em;
 }
 
 .table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  margin: 1.25rem 0;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .doc-content table {
-  width: 100%;
+  display: block;
+  overflow-x: auto;
   border-collapse: collapse;
-  font-size: 0.88rem;
-  line-height: 1.5;
 }
 
 .doc-content th,
 .doc-content td {
-  padding: 0.58rem 0.8rem;
+  padding-block: 0.58rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -625,7 +564,7 @@ body {
   top: 0.45rem;
   right: 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-3);
   pointer-events: none;
@@ -642,7 +581,7 @@ body {
   background: var(--bg);
   color: var(--text-2);
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   opacity: 0;
@@ -677,14 +616,12 @@ body {
   margin: 0;
   padding: 1rem 1.15rem;
   overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  line-height: 1.6;
   background: transparent !important;
 }
 
 .doc-content pre code {
-  font-family: inherit;
   background: transparent;
   padding: 0;
 }
@@ -706,10 +643,10 @@ body {
   background: var(--bg-soft);
 }
 
-.custom-block-title {
+.doc-content .custom-block-title {
   margin: 0 0 0.35rem;
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -745,7 +682,7 @@ body {
 .doc-content details > summary {
   padding: 0.72rem 1rem;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--text-1);
   cursor: pointer;
   list-style: none;
@@ -791,8 +728,7 @@ body {
   margin: 0;
   padding: 0;
   white-space: pre;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   color: var(--text-2);
 }
 
@@ -802,9 +738,6 @@ body {
 }
 
 .review-chapter-break {
-  margin: 3rem 0 1.5rem;
-  border-top: 2px solid var(--border);
-  padding-top: 0.25rem;
   scroll-margin-top: calc(var(--topbar-height) + 12px);
 }
 
@@ -835,106 +768,15 @@ body {
   }
 
   .doc-content {
-    padding: 1.5rem 1.15rem 4rem;
+    --wide-gutters: 2.5rem;
+    padding-block: 1.75rem 4rem;
   }
 }
 
-@media print {
-  :root,
-  :root[data-theme="dark"] {
-    --bg: #ffffff;
-    --bg-soft: #f8fafc;
-    --bg-muted: #f1f5f9;
-    --text-1: #111827;
-    --text-2: #374151;
-    --text-3: #4b5563;
-    --border: #d1d5db;
-    --border-strong: #9ca3af;
-    --brand: #1d4ed8;
-    --code-bg: #f8fafc;
-    --code-inline-bg: #f3f4f6;
-    --code-inline-text: #111827;
-    --table-head-bg: #f3f4f6;
-    --table-row-hover: transparent;
-    --blockquote-bg: #f9fafb;
-  }
-
-  html,
-  body {
-    background: #ffffff !important;
-    color: #111827 !important;
-    font-size: 11pt;
-  }
-
-  .sidebar,
-  .sidebar-backdrop,
-  .topbar,
-  .header-anchor,
-  .doc-content div[class*="language-"] > button.copy,
-  .doc-content div[class*="language-"] > .lang {
-    display: none !important;
-  }
-
-  .main {
-    margin-left: 0 !important;
-    width: 100% !important;
-  }
-
-  .doc-content {
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .review-chapter-break {
-    break-before: page;
-    page-break-before: always;
-    border: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  details:not([open]) > :not(summary) {
-    display: none !important;
-  }
-
-  .table-wrap {
-    overflow: visible !important;
-    border-radius: 0;
-  }
-
-  .doc-content table {
-    font-size: 9pt;
-  }
-
-  .doc-content div[class*="language-"],
-  .doc-content pre {
-    overflow: visible !important;
-    white-space: pre-wrap !important;
-    word-break: break-word !important;
-  }
-
-  .doc-content pre.shiki span,
-  :root[data-theme="dark"] .doc-content pre.shiki span {
-    color: var(--shiki-light) !important;
-  }
-
-  .mermaid-diagram {
-    overflow: visible !important;
-    background: #ffffff !important;
-  }
-
-  .mermaid-diagram svg {
-    max-width: 100% !important;
-    height: auto !important;
-  }
-
-  pre,
-  blockquote,
-  table,
-  .mermaid-diagram {
-    break-inside: avoid;
-    page-break-inside: avoid;
+@media (max-width: 480px) {
+  .topbar-sep,
+  .topbar-section {
+    display: none;
   }
 }
 `;
@@ -945,7 +787,6 @@ const CLIENT_SCRIPT = `
   var STORAGE_KEY = 'tech-docs-review-theme';
   var themeToggle = document.getElementById('theme-toggle');
   var themeLabel = document.getElementById('theme-toggle-label');
-  var printBtn = document.getElementById('print-btn');
   var filterInput = document.getElementById('chapter-filter');
   var navEmpty = document.getElementById('nav-empty');
   var sidebarToggle = document.getElementById('sidebar-toggle');
@@ -1021,12 +862,6 @@ const CLIENT_SCRIPT = `
     themeToggle.addEventListener('click', function () {
       var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       applyTheme(current === 'dark' ? 'light' : 'dark', true);
-    });
-  }
-
-  if (printBtn) {
-    printBtn.addEventListener('click', function () {
-      window.print();
     });
   }
 
@@ -1211,9 +1046,15 @@ const CLIENT_SCRIPT = `
 
 export async function renderStandaloneHtml({ rootDir, compiled }) {
   const docsDir = path.join(rootDir, 'docs');
+  const layoutStyles = readFileSync(
+    path.join(docsDir, '.vitepress', 'theme', 'document-layout.css'),
+    'utf8',
+  );
   const md = await createMarkdownRenderer(docsDir, {
+    math: true,
     theme: { light: 'github-light', dark: 'github-dark' },
     config(mdInstance) {
+      mdInstance.use(wrapTables);
       const defaultFence = mdInstance.renderer.rules.fence;
       mdInstance.renderer.rules.fence = (tokens, idx, options, env, self) => {
         const token = tokens[idx];
@@ -1223,21 +1064,6 @@ export async function renderStandaloneHtml({ rootDir, compiled }) {
         return defaultFence
           ? defaultFence(tokens, idx, options, env, self)
           : self.renderToken(tokens, idx, options);
-      };
-
-      const defaultTableOpen = mdInstance.renderer.rules.table_open;
-      const defaultTableClose = mdInstance.renderer.rules.table_close;
-      mdInstance.renderer.rules.table_open = (tokens, idx, options, env, self) => {
-        const opened = defaultTableOpen
-          ? defaultTableOpen(tokens, idx, options, env, self)
-          : self.renderToken(tokens, idx, options);
-        return `<div class="table-wrap">${opened}`;
-      };
-      mdInstance.renderer.rules.table_close = (tokens, idx, options, env, self) => {
-        const closed = defaultTableClose
-          ? defaultTableClose(tokens, idx, options, env, self)
-          : self.renderToken(tokens, idx, options);
-        return `${closed}</div>`;
       };
     },
   });
@@ -1282,7 +1108,7 @@ export async function renderStandaloneHtml({ rootDir, compiled }) {
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
     `  <title>${escapeHtml(docTitle)}</title>`,
-    `  <style>${STYLESHEET}</style>`,
+    `  <style>${standaloneFontStyles(docsDir)}\n${STYLESHEET}\n${layoutStyles}</style>`,
     '</head>',
     '<body>',
     '  <div class="layout">',
@@ -1315,12 +1141,9 @@ export async function renderStandaloneHtml({ rootDir, compiled }) {
     `            <span class="topbar-section" id="topbar-section">${escapeHtml(audienceBadgeText)}</span>`,
     '          </div>',
     '        </div>',
-    '        <div class="topbar-actions">',
-    '          <button type="button" class="btn" id="theme-toggle" aria-pressed="false">',
-    '            <span id="theme-toggle-label">Dark mode</span>',
-    '          </button>',
-    '          <button type="button" class="btn btn-primary" id="print-btn">Print / Export PDF</button>',
-    '        </div>',
+    '        <button type="button" class="btn" id="theme-toggle" aria-pressed="false">',
+    '          <span id="theme-toggle-label">Dark mode</span>',
+    '        </button>',
     '      </header>',
     '      <main class="doc-content" id="top">',
     bodyHtml,

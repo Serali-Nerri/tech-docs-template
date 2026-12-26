@@ -2,9 +2,9 @@
 title: "ADR-0001: Dual-audience documentation with VitePress and single-source manifest"
 doc_type: adr
 audience: internal
-status: template
+status: draft
 owner: "{{OWNER}}"
-updated: "2026-12-10"
+updated: "2026-12-26"
 ---
 
 # ADR-0001: Dual-audience documentation with VitePress and single-source manifest
@@ -29,7 +29,7 @@ Store both public delivery documentation and internal engineering documentation 
 - `npm run build` outputs the full engineering site to `docs/.vitepress/dist`.
 - `npm run build:public` sets `DOCS_AUDIENCE=public`, excludes `internal/**`, and outputs a clean external site to `docs/.vitepress/dist-public`.
 - `scripts/check-docs.mjs` validates frontmatter, directory boundaries, manifest registration, and zero links from public pages into `docs/internal/`.
-- `scripts/compile-docs.mjs` and the `/review` route generate single-document views for offline review and browser PDF export.
+- `scripts/compile-docs.mjs` generates offline HTML and Markdown bundles. The `/review` route shows the same chapters in VitePress.
 
 ## Alternatives considered
 

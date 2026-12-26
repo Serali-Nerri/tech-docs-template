@@ -12,10 +12,10 @@ This repository is a reusable English technical documentation template built wit
 - Dual-audience builds controlled by `DOCS_AUDIENCE`:
   - `npm run build` outputs the full engineering and delivery site to `docs/.vitepress/dist`.
   - `npm run build:public` excludes `docs/internal/**` and outputs the external delivery site to `docs/.vitepress/dist-public`.
-- Standalone, offline double-clickable single-file HTML review documents (`dist-review/spec-all.html`, `dist-review/spec-public.html`) with embedded Mermaid diagrams, chapter filtering, dark mode, and one-click PDF export, plus companion `.md` bundles and the built-in `/review` route.
+- Standalone, offline HTML review documents (`dist-review/spec-all.html`, `dist-review/spec-public.html`) with searchable chapter navigation, companion Markdown bundles, and the built-in `/review` route.
 - Embedded OpenAPI 3.1 contract (`docs/public/openapi.yaml`) rendered inside `docs/04-reference/api-contract.md` and served at `/openapi.yaml`.
-- Built-in local search, dark mode, Mermaid diagrams, and print-to-PDF CSS rules.
-- Zero-dependency Node ESM scripts for project initialization, profile pruning, full-document compilation, and automated validation.
+- Built-in local search, dark mode, Mermaid diagrams, LaTeX math, and responsive tables.
+- Node ESM scripts for project initialization, profile pruning, full-document compilation, and automated validation.
 
 ## Prerequisites
 
@@ -89,7 +89,8 @@ This repository is a reusable English technical documentation template built wit
 ├── scripts/
 │   ├── lib/
 │   │   ├── docs-core.mjs              # Shared manifest, frontmatter, link, and compiler helpers
-│   │   └── render-html.mjs            # Self-contained offline HTML renderer (Shiki + inline Mermaid)
+│   │   ├── markdown.mjs               # Markdown rendering rules shared by the site and offline HTML
+│   │   └── render-html.mjs            # Self-contained offline HTML renderer
 │   ├── check-docs.mjs                 # Frontmatter, audience, orphan, link, and placeholder validator
 │   ├── compile-docs.mjs               # Single-file HTML and Markdown review bundle generator
 │   └── init-project.mjs               # Idempotent template initializer and profile pruner CLI
@@ -98,9 +99,9 @@ This repository is a reusable English technical documentation template built wit
     │   ├── project.meta.json          # Project name, version, summary, repo URL, owner, org
     │   ├── docs.manifest.json         # Single source of truth for nav, sidebar, profiles, and audience rules
     │   ├── manifest.ts                # Typed VitePress adapter over docs.manifest.json
-    │   ├── config.mts                 # VitePress + Mermaid configuration
-    │   └── theme/                     # DefaultTheme extension and print-to-PDF CSS
-    ├── [view].md                      # Dynamic /review route template with Print / Export PDF button
+    │   ├── config.mts                 # VitePress, MathJax, and Mermaid configuration
+    │   └── theme/                     # DefaultTheme extension and shared document layout
+    ├── [view].md                      # Dynamic /review route template
     ├── [view].paths.ts                # Dynamic route data loader for /review
     ├── index.md                       # External landing page
     ├── 00-overview/                   # [public] Overview, glossary, roadmap
@@ -118,7 +119,7 @@ This repository is a reusable English technical documentation template built wit
         └── runbooks/                  # Release, triage, and rollback procedures
 ```
 
-## Full-document review and exporting PDFs
+## Full-document review
 
 Generate self-contained, double-clickable single-file HTML review documents (zero server required, 100% offline) alongside companion Markdown bundles:
 
@@ -129,12 +130,22 @@ npm run compile:public  # writes dist-review/spec-public.html and dist-review/sp
 
 Pass `--format html` or `--format md` to emit only one format (for example, `node scripts/compile-docs.mjs --format html`).
 
-Each standalone HTML document includes a sticky searchable chapter sidebar, cover metadata table, status breakdown, expanded code snippets with syntax highlighting, offline Mermaid diagrams, rewritten cross-chapter links, light and dark themes, and a **Print / Export PDF** button.
+Open either HTML file directly in a browser. Each document includes a searchable chapter sidebar, cover metadata, a status breakdown, highlighted code snippets, diagrams, formulas, cross-chapter links, and light and dark themes.
 
-Export a complete PDF directly from the standalone HTML file:
+For live browsing, open `/review` via `npm run preview` or `npm run preview:public`. Use the companion `.md` bundle for diffing and AI review.
 
-1. Run `npm run compile` (full set) or `npm run compile:public` (external delivery).
-2. Double-click `dist-review/spec-all.html` or `dist-review/spec-public.html` to open it in Chrome or Edge.
-3. Click **Print / Export PDF** in the top bar and save as PDF. Print CSS hides the sidebar and toolbar, enforces light mode, inserts chapter page breaks, and keeps code blocks, tables, and diagrams intact.
+## Formulas and wide tables
 
-For live server browsing inside VitePress, you can also open the built-in `/review` route via `npm run preview` or `npm run preview:public`, or use the companion `.md` bundle for diffing and AI review.
+Use `$...$` for inline math in prose or table cells. Put `$$` on separate lines around a display equation:
+
+```md
+For $n$ observations, the mean is:
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i
+$$
+```
+
+VitePress and the standalone compiler render formulas as embedded SVGs at build time. No network connection is needed to view them. Use backticks to show formula source and escape literal dollar signs in prose (for example, `\$20`).
+
+Write tables in standard Markdown. Each top-level table can use the space beside the text column without changing the width of paragraphs or other tables. If a table still does not fit, scroll inside it to reach the remaining columns. To force a particular table to use all available space, wrap it in `<div class="wide-table">` and `</div>`, leaving a blank line between each tag and the Markdown.

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withMermaid } from 'vitepress-plugin-mermaid';
+import { wrapTables } from '../../scripts/lib/markdown.mjs';
 import {
   getNav,
   getOutDir,
@@ -74,7 +75,9 @@ export default withMermaid({
   outDir: getOutDir(audience),
 
   markdown: {
+    math: true,
     config(md) {
+      md.use(wrapTables);
       const baseRender = md.render.bind(md);
       md.render = (src, env) => baseRender(interpolatePlaceholders(src, meta), env);
     },

@@ -21,7 +21,7 @@ Every Markdown page belongs to either the `public` or `internal` audience. Direc
 
 Three compiled outputs assemble all registered chapters in manifest reading order with expanded code snippets, normalized heading levels, and rewritten internal links:
 
-- **Primary deliverable.** Standalone, offline double-clickable single-file HTML bundles produced by `npm run compile` (`dist-review/spec-all.html`) and `npm run compile:public` (`dist-review/spec-public.html`). Each file embeds syntax highlighting, interactive chapter filtering, dark mode, Mermaid diagrams, and a one-click **Print / Export PDF** button with zero server required.
+- **Primary deliverable.** Standalone, offline double-clickable single-file HTML bundles produced by `npm run compile` (`dist-review/spec-all.html`) and `npm run compile:public` (`dist-review/spec-public.html`). Each file includes syntax highlighting, interactive chapter filtering, dark mode, Mermaid diagrams, math formulas, and responsive tables without requiring a server.
 - **Secondary Markdown bundle.** Single-file Markdown bundles written alongside the HTML output (`dist-review/spec-all.md` and `dist-review/spec-public.md`) for diffing or AI review. Pass `--format html` or `--format md` to emit only one format.
 - **Secondary live route.** The built-in `/review` route rendered by `docs/[view].md` and `docs/[view].paths.ts` for browsing inside VitePress preview.
 
@@ -79,7 +79,7 @@ Execute documentation changes in three ordered passes so downstream chapters ref
 2. Confirm `npm run check:strict` exits with code 0 and reports zero unresolved tokens and zero unresolved bracket placeholders.
 3. Inspect the generated standalone HTML review document (`dist-review/spec-all.html` for internal review or `dist-review/spec-public.html` for external delivery) by opening it directly in a browser.
 4. Hand the reviewer three concrete items:
-   - The standalone HTML review file path (`dist-review/spec-all.html` or `dist-review/spec-public.html`) for direct offline review and PDF export.
+   - The standalone HTML review file path (`dist-review/spec-all.html` or `dist-review/spec-public.html`) for direct offline review.
    - The companion Markdown bundle (`dist-review/spec-all.md` or `dist-review/spec-public.md`) and optional `/review` preview URL from `npm run preview` or `npm run preview:public`.
    - A chapter-by-chapter delta summary listing what changed in each updated page.
 

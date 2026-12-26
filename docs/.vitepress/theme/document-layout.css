@@ -1,0 +1,188 @@
+:root {
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* A shared measure for Latin and Chinese, independent of the width of figures. */
+.doc-content,
+.VPDoc .vp-doc {
+  max-width: 40em;
+  max-width: min(40ic, 65ch);
+  margin-inline: auto;
+  font-size: 1rem;
+  line-height: 1.75;
+  font-kerning: normal;
+  text-autospace: normal;
+  overflow-wrap: break-word;
+  color: color-mix(in srgb, var(--doc-ink) 84%, var(--doc-paper));
+}
+
+:is(.doc-content, .vp-doc) :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5rem 0.375rem;
+  color: var(--doc-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+:is(.doc-content, .vp-doc) h1 {
+  margin-block: 0 1.25rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+:is(.doc-content, .vp-doc) h2 {
+  margin-block: 2.75rem 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+:is(.doc-content, .vp-doc) h3 {
+  margin-block: 2rem 0.5rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+
+/* Keep the permalink and its focus outline inside the gutter, even for h1. */
+:is(.doc-content, .vp-doc) .header-anchor {
+  left: auto;
+  right: calc(100% + 0.25rem);
+  margin-left: 0;
+  padding-inline: 1px;
+}
+
+:is(.doc-content, .vp-doc) .header-anchor::before {
+  font-size: 1rem;
+}
+
+@container (max-width: 40rem) {
+  :is(.doc-content, .vp-doc) h1 {
+    font-size: 1.75rem;
+  }
+
+  :is(.doc-content, .vp-doc) h2 {
+    margin-top: 2.25rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* Keep a scroll target for the chapter navigation without drawing a rule. */
+.review-chapter-break {
+  height: 1px;
+  margin-top: 4rem;
+}
+
+.review-chapter-break + h2,
+:is(h2, h3, h4, h5, h6) + .table-wrap {
+  margin-top: 0;
+}
+
+:is(.doc-content, .vp-doc) :is(p, ul, ol) {
+  margin-block: 0 1rem;
+  line-height: inherit;
+  text-wrap: pretty;
+}
+
+:is(.doc-content, .vp-doc) li + li {
+  margin-top: 0.375rem;
+}
+
+:is(.doc-content, .vp-doc) li > :is(ul, ol) {
+  margin-block: 0.375rem 0;
+}
+
+:is(.doc-content, .vp-doc) strong {
+  color: var(--doc-ink);
+  font-weight: 600;
+}
+
+/* VitePress's Inter subset omits the tabular figures feature. */
+:is(.doc-content, .vp-doc) :is(th, td),
+.sidebar-stats {
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.doc-content, .vp-doc) :is(th, td) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+:is(.doc-content, .vp-doc) :not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.125em 0.375em;
+  box-decoration-break: clone;
+}
+
+:is(.doc-content, .vp-doc) :is(pre, code, kbd, samp) {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  text-autospace: no-autospace;
+}
+
+/* Only top-level blocks can use the space on either side of the reading column.
+   The size container excludes navigation and the page outline. */
+@container (min-width: 640px) {
+  :is(.doc-content, .vp-doc > div) > :where(
+    table,
+    .table-wrap,
+    .wide-table,
+    .mermaid-diagram,
+    div[class*="language-"],
+    mjx-container[display="true"]
+  ) {
+    --available-width: min(1200px, 100cqi - var(--wide-gutters, 0px));
+    width: max-content;
+    min-width: 100%;
+    max-width: var(--available-width);
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Mermaid SVGs size themselves to their parent, not the other way round. */
+  :is(.doc-content, .vp-doc > div) > :is(.wide-table, .mermaid-diagram) {
+    width: var(--available-width);
+  }
+}
+
+:is(.doc-content, .vp-doc) :is(a, :not(pre) > code) {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+
+.table-wrap > table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.table-wrap :is(th, td) {
+  padding-inline: 0.5em;
+}
+
+.table-wrap th {
+  min-width: 6em;
+}
+
+.table-wrap td code {
+  overflow-wrap: break-word;
+}
+
+mjx-container:not([display]) > svg {
+  max-width: 100%;
+  height: auto;
+}
+
+mjx-container[display="true"] {
+  overflow-x: auto;
+}

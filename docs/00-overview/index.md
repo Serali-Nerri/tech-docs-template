@@ -2,9 +2,9 @@
 title: "Project overview"
 doc_type: overview
 audience: public
-status: template
+status: draft
 owner: "{{OWNER}}"
-updated: "2026-12-10"
+updated: "2026-12-26"
 ---
 
 # Project overview
@@ -55,7 +55,7 @@ Read the public documentation set in the order that matches your task.
 | Delivery | [Deployment guide](/05-delivery/deployment-guide) | Infrastructure prerequisites, rollout steps, and smoke checks |
 | Delivery | [Acceptance and QA](/05-delivery/acceptance-and-qa) | Verification summary, acceptance checklist, and sign-off records |
 | Delivery | [Changelog](/05-delivery/changelog) | Chronological record of releases and breaking changes |
-| Review | [Full review](/review) | Compiled single-page view of all registered chapters with PDF export |
+| Review | [Full review](/review) | All chapters for the current audience on one page, in reading order |
 
 ## Glossary
 
